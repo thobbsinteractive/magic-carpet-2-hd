@@ -55,6 +55,9 @@ uint8_t debugOption_AE45A_AE44A = 0;
 uint8_t mc1AsGame = 0;
 std::string mc1LoadSlot;
 uint8_t mc1ResultsAfterLevel = 0;
+uint8_t mc1StartLevelPending = 0;
+std::string mc1CustomLevelPath;
+uint8_t mc1CustomLevelActive = 0;
 uint8_t inputDevices_90B23_90B23 = 0;
 uint8_t joystickFound_B7700_B76F0 = 0;
 uint8_t byte_A9058_A9058 = 0;
@@ -602,6 +605,12 @@ int16_t ProcessCommandLine_34DD0_35190(uint16_t argc, char** argv)
 		settings->flags_0x00_0 |= 0x80;
 	}
 	settings->password_0x19_25 = password;
+	const int16_t setLevel = CommandLineParams.GetSetLevel();
+	mc1CustomLevelPath = CommandLineParams.GetCustomLevelPath();
+	mc1CustomLevelActive = !mc1CustomLevelPath.empty();
+	if (setLevel >= 0)
+		settings->levelIndex_0x11_17 = (uint16_t)setLevel;
+	mc1StartLevelPending = (setLevel >= 0 || mc1CustomLevelActive) && !(settings->flags_0x00_0 & 0x100) && mc1LoadSlot.empty();
 	if (result != -1)
 		*videoMode_12F02E_12F01E = (int16_t)videoMode;
 	(void)setSound;

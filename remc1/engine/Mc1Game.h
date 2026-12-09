@@ -40,6 +40,13 @@ extern uint8_t mc1AsGame;
 extern std::string mc1LoadSlot;
 // port: the menu item 5 (the results after the level) set at the first frame (GameFrame_34530_348F0)
 extern uint8_t mc1ResultsAfterLevel;
+// port: --set_level <n> / --custom_level <file> of remc2 (as MC2 skipMenus): the level started once the language and the
+// sound are set up, without the intros and the main menu, and the main menu after it (RunMenu_4AB20_4AE60)
+extern uint8_t mc1StartLevelPending;
+// port: --custom_level <file> (as MC2 LevelDecompress_533B0): the level data of the file (Type_Mc1Level_2F503, unpacked or
+// RNC packed) instead of the level of levels.dat / ddlevels.dat (LoadLevelData_3E100_3E440) until the menu is back
+extern std::string mc1CustomLevelPath;
+extern uint8_t mc1CustomLevelActive;
 extern uint8_t inputDevices_90B23_90B23;
 extern uint8_t joystickFound_B7700_B76F0;
 extern uint8_t byte_A9058_A9058;
