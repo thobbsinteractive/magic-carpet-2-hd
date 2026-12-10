@@ -57,6 +57,7 @@ constexpr int dialogSave = 3;
 
 constexpr int optionsRowHeight = 18; // OPTIONS_MENU_BTN_HEIGHT
 constexpr int optionsOkWidth = 82; // OPTIONS_MENU_BTN_WIDTH
+constexpr int optionsMinWidth = 202; // port: the narrowest options menu (times the UI scale), wider with a longer text
 constexpr int optionsCount = 9;
 
 static Type_MenuSprite menuSprites[MenuSpriteCount];
@@ -82,9 +83,14 @@ static Type_Mc1Player_340B& CurrentPlayer()
 
 // ---- the screen: the coordinates of the mouse (640 wide, 400 / 480 high), the pixels of 320x200 half of them ----
 
+static bool LowResMenu()
+{
+	return (*videoMode_12F02E_12F01E & 1) != 0;
+}
+
 static int Divisor()
 {
-	return *screenWidth_12EFF0_12EFE0 >= 640 ? 1 : 2;
+	return LowResMenu() ? 2 : 1;
 }
 
 static int MenuWidth()
@@ -106,7 +112,8 @@ static int Scaled(int value)
 
 static void UpdateScale()
 {
-	uiScale = (std::max)(1, (int)Mc1UiScale());
+	const bool originalSize = LowResMenu() || *screenWidth_12EFF0_12EFE0 < 640 || *screenHeight_12EFF8_12EFE8 < 480;
+	uiScale = originalSize ? 1 : (std::max)(1, (int)Mc1UiScale());
 	for (Type_MenuSprite& sprite : menuSprites)
 	{
 		sprite.width = sprite.baseWidth * uiScale;
@@ -176,23 +183,30 @@ static uint8_t Color(int rgb)
 	return colorLookup_AD168_AD158[rgb];
 }
 
-// the texts (5A180) are in the coordinates of the mouse in both modes
+// the texts (5A180) are in the coordinates of the mouse in both modes. The font (font1) is 4x7, half of HFONT3 (8x14)
+// MC2 draws its menu with at 640x480: doubled in the 640 UI as the size of MC2, unscaled in the low res modes, where
+// 5A180 draws it 1:1 (in 320x200 its pixels are 2 of the mouse coordinates)
+static int TextScale()
+{
+	return LowResMenu() ? 1 : 2 * uiScale;
+}
+
 static int TextWidth(const char* text)
 {
 	int width = 0;
 	for (const uint8_t* c = (const uint8_t*)text; *c; c++)
 		width += *c == ' ' ? GetSpaceWidth_5A3A0_5A8B0() : currentFont_AE44C_AE43C[*c + 1].width_4;
-	return Scaled(width);
+	return width * TextScale();
 }
 
 static int LineHeight()
 {
-	return Scaled(GetLineHeight_5A3B0_5A8C0());
+	return GetLineHeight_5A3B0_5A8C0() * TextScale();
 }
 
 static void DrawMenuText(const char* text, int x, int y, uint8_t color)
 {
-	DrawText_5A180_5A690(text, x, y, color, (uint8_t)uiScale);
+	DrawText_5A180_5A690(text, x, y, color, (uint8_t)(2 * uiScale));
 }
 
 // ---- the sprites: the PNG to the palette of the game (nearest colour, alpha < 128 transparent) ----
@@ -436,7 +450,7 @@ static int OkWidth()
 
 static void OptionsCoordinates(int& x, int& y, int& width)
 {
-	width = Scaled(160);
+	width = LowResMenu() ? optionsMinWidth / 2 : Scaled(optionsMinWidth); // halved in the low res modes
 	for (int i = 0; i < optionsCount; i++)
 		width = (std::max)(width, TextWidth(OptionText(i)) + Scaled(40));
 	x = (MenuWidth() - width) / 2;
@@ -802,11 +816,12 @@ static void DrawPauseMenu()
 
 static void DrawRow(int x, int y, int width)
 {
+	// the middle first: its last piece may reach into the right end, drawn over it (the middle is narrower than the end)
 	const int right = x + width - menuSprites[RowRight].width;
-	DrawSprite(RowLeft, x, y);
-	DrawSprite(RowRight, right, y);
 	for (int i = x + menuSprites[RowLeft].width; i < right; i += menuSprites[RowMiddle].width)
 		DrawSprite(RowMiddle, i, y);
+	DrawSprite(RowLeft, x, y);
+	DrawSprite(RowRight, right, y);
 }
 
 static void DrawOptions()
