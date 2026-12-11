@@ -10,11 +10,15 @@
 #include "Mc1Install.h"
 #include "Mc1MenuSound.h"
 #include "Mc1Movie.h"
+#include "Mc1Terrain.h"
 #include "Mc1Network.h"
 #include "Mc1Shared.h"
 #include "Mc1Sound.h"
 #include "Mc1System.h"
 #include "../../remc2/utilities/DataFileIO.h"
+#include "../../remc2/engine/Basic.h"
+#include "../../remc2/engine/read_config.h"
+#include "../../remc2/portability/port_sdl_vga_mouse.h"
 
 char soundDriver_12C9A0_12C990[32];
 char soundCardText_12C9C0_12C9B0[32];
@@ -208,8 +212,14 @@ void RunMenu_4AB20_4AE60()
 		LoadGameFile(mc1LoadSlot, 0);
 		mc1LoadSlot.clear();
 		menuDone_96880_96880 = 1;
-		byte_939CC_939CC = 0;
-		byte_939CD_939CD = 0;
+		if (!getenv("REMC1_RECORD")) // the player recording: the sound on (it does not change the game)
+		{
+			byte_939CC_939CC = 0;
+			byte_939CD_939CD = 0;
+			// the digital sound off as well (as the references of mkregression.py)
+			byte_939E4_939E4 = 0;
+			byte_939E5_939E5 = 0;
+		}
 		slotLanguage = true;
 		mc1ResultsAfterLevel = 1;
 	}
@@ -248,6 +258,8 @@ void RunMenu_4AB20_4AE60()
 				LoadFileGroup_40440_40780(etextFiles_99580_99580);
 				SetTextPointers_44700_44A40((char*)textData_AE41C_AE40C, (char**)textPointers_AE238_AE228, 80);
 				mainMenuItem_12CBCE_12CBBE = 1;
+				if (getenv("REMC1_RECORD"))
+					SkipSoundSetup(); // the player recording: the sound and the controls set up (the menu is done already)			
 			}
 			else
 				SelectLanguage_4F3F0_4F730();
@@ -366,10 +378,14 @@ void CopyBackScreen()
 
 void BlitScreen()
 {
+	// port: the menus locked by menuFps as the menus of MC2 (from the previous blit); unlocked while the input is
+	// replayed
+	const uint8_t fps = sdlInputLocked ? 0 : (uint8_t)menuFps;
 	if (*videoMode_12F02E_12F01E & 1)
-		Blit320_5CDA0_5D2B0(0);
+		Blit320_5CDA0_5D2B0(fps);
 	else
-		Blit640_599B0_59EC0(480, 0);
+		Blit640_599B0_59EC0(480, fps);
+	SetFrameStart(std::chrono::system_clock::now());
 }
 
 static bool ClickIn(int16_t left, int16_t right, int16_t top, int16_t bottom)
