@@ -584,6 +584,16 @@ static void DialogInput(uint8_t key, bool click)
 		ShowPauseMenu();
 }
 
+static void PlayVolumeTestSound()
+{
+	constexpr int16_t sound = 0x0E;
+	for (uint16_t slot = 0; slot < 32; slot++)
+		if (sampleOwners_CBFF0_CBFE0[slot][0] == 0 && sampleOwners_CBFF0_CBFE0[slot][1] == sound &&
+			!sosDIGISampleDone_651F8_65708(digiDriver_CC140_CC130, slot))
+			return;
+	PlaySample_5D610_5DB20(0, sound);
+}
+
 static void VolumeFromMouse()
 {
 	int x, y, width, height;
@@ -596,6 +606,8 @@ static void VolumeFromMouse()
 		soundVolume = volume;
 		Mc1SetSoundVolume(soundVolume);
 	}
+	if (volumeHeld == 1)
+		PlayVolumeTestSound();
 	if (volumeHeld == 2 && volume != musicVolume)
 	{
 		musicVolume = volume;
