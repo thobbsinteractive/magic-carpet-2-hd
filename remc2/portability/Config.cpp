@@ -189,7 +189,8 @@ Config::Settings::Game Config::GetGame(const json& settings)
 	if (settings.contains("game"))
 	{
 		const auto& game = settings["game"];
-		gameValues.m_MaxGameFps = ReadIntValue(game, "maxGameFps");
+		if (game.contains("maxGameFps"))
+			gameValues.m_MaxGameFps = ReadIntValue(game, "maxGameFps"); // else the default (20)
 		if (game.contains("menuFps"))
 			gameValues.m_MenuFps = ReadIntValue(game, "menuFps");
 		gameValues.m_SkipIntro = ReadBoolValue(game, "skipIntro");
@@ -199,8 +200,6 @@ Config::Settings::Game Config::GetGame(const json& settings)
 			gameValues.m_Mc1SpellMenu = ReadBoolValue(game, "mc1SpellMenu");
 		if (game.contains("mc1FollowFix"))
 			gameValues.m_Mc1FollowFix = ReadBoolValue(game, "mc1FollowFix");
-		if (game.contains("mc1MaxGameFps"))
-			gameValues.m_Mc1MaxGameFps = ReadIntValue(game, "mc1MaxGameFps");
 	}
 	return gameValues;
 }
@@ -881,7 +880,7 @@ void Config::SaveGameToDoc(Config::Settings::Game gameSettings)
 	SetInt(game, "mc1EntityLimit", gameSettings.m_Mc1EntityLimit);
 	SetBool(game, "mc1SpellMenu", gameSettings.m_Mc1SpellMenu);
 	SetBool(game, "mc1FollowFix", gameSettings.m_Mc1FollowFix);
-	SetInt(game, "mc1MaxGameFps", gameSettings.m_Mc1MaxGameFps);
+	game.erase("mc1MaxGameFps"); // one maxGameFps for all the games now
 }
 
 void Config::SaveControlsToDoc(Config::Settings::Controls controlSettings)

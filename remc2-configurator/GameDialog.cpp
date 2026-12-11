@@ -6,16 +6,16 @@
 
 GameDialog::GameDialog(wxWindow* parent, const Config::Settings::Game& g)
 	: SaveCancelDialog(parent, wxID_ANY, "Game Settings",
-		wxDefaultPosition, wxSize(300, 250), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxMAXIMIZE_BOX)
+		wxDefaultPosition, wxSize(300, 300), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxMAXIMIZE_BOX)
 {
 	wxPanel* panel = new wxPanel(this, wxID_ANY);
 
 	// ── Max Game FPS row ─────────────────────────────────────────────────────
-	auto* maxGameLabel = new wxStaticText(panel, wxID_ANY, "Game Frames per Second (24 default):");
+	auto* maxGameLabel = new wxStaticText(panel, wxID_ANY, "Game Frames per Second (20 default):");
 	m_maxGameFps = new wxSpinCtrl(panel, wxID_ANY, wxEmptyString,
 		wxDefaultPosition, wxDefaultSize,
 		wxSP_ARROW_KEYS, 0, 340, g.m_MaxGameFps);
-	m_maxGameFps->SetToolTip("Frames Per Second for game. Locks the frame rate. Set to 0 to unlock.");
+	m_maxGameFps->SetToolTip("Frames Per Second in the game for all the games (Magic Carpet 2, Magic Carpet 1 and Hidden Worlds). Locks the frame rate. Set to 0 to unlock.");
 	wxBoxSizer* maxRow = new wxBoxSizer(wxHORIZONTAL);
 	maxRow->Add(maxGameLabel, wxSizerFlags(0).CentreVertical().Border(wxRIGHT, 6));
 	maxRow->Add(m_maxGameFps, wxSizerFlags(0));
@@ -56,17 +56,7 @@ GameDialog::GameDialog(wxWindow* parent, const Config::Settings::Game& g)
 	m_mc1FollowFix->SetValue(g.m_Mc1FollowFix);
 	m_mc1FollowFix->SetToolTip("Far dragon segments stay behind each other (the original stretches or collapses the chain); a creature of a dead leader goes alone (the original can freeze a puff of smoke).");
 
-	auto* mc1FpsLabel = new wxStaticText(mc1Parent, wxID_ANY, "Game Frames per Second (18 default):");
-	m_mc1MaxGameFps = new wxSpinCtrl(mc1Parent, wxID_ANY, wxEmptyString,
-		wxDefaultPosition, wxDefaultSize,
-		wxSP_ARROW_KEYS, 0, 255, g.m_Mc1MaxGameFps);
-	m_mc1MaxGameFps->SetToolTip("Frames Per Second for Magic Carpet 1 and Hidden Worlds in the game (the menus by the common setting). Set to 0 to unlock.");
-	wxBoxSizer* mc1FpsRow = new wxBoxSizer(wxHORIZONTAL);
-	mc1FpsRow->Add(mc1FpsLabel, wxSizerFlags(0).CentreVertical().Border(wxRIGHT, 6));
-	mc1FpsRow->Add(m_mc1MaxGameFps, wxSizerFlags(0));
-
 	const wxSizerFlags innerFlags = wxSizerFlags(0).Expand().Border(wxALL, 6);
-	mc1Box->Add(mc1FpsRow, innerFlags);
 	mc1Box->Add(entityRow, innerFlags);
 	mc1Box->Add(m_mc1SpellMenu, innerFlags);
 	mc1Box->Add(m_mc1FollowFix, innerFlags);
@@ -104,6 +94,5 @@ Config::Settings::Game GameDialog::GetSettings() const
 	g.m_Mc1EntityLimit = m_mc1EntityLimit->GetValue();
 	g.m_Mc1SpellMenu = m_mc1SpellMenu->GetValue();
 	g.m_Mc1FollowFix = m_mc1FollowFix->GetValue();
-	g.m_Mc1MaxGameFps = m_mc1MaxGameFps->GetValue();
 	return g;
 }
