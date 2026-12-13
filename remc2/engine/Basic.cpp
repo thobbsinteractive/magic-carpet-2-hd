@@ -2985,6 +2985,13 @@ void DrawBitmapFinal_8F935(uint8_t width, uint8_t height, uint16_t tiley, int ti
 		tilex /= 2;
 		tiley /= 2;
 	}
+	// port: the clipping below is of the original, it does not know the scale
+	if (scale > 1 && !(drawFlags_E36D4 & 3))
+	{
+		GameBitmap::DrawScaledBitmapClipped(texture, (drawFlags_E36D4 & 0x40) ? &setbyte : nullptr, pixel_buffer_index, screenWidth_18062C,
+			tilex, tiley, height, scale, clipWidth_180648, clipHeight_180644, pixel_buffer_alpha_index);
+		return;
+	}
 	if (tiley < 0)
 	{
 		if (drawFlags_E36D4 & 2)

@@ -1,5 +1,8 @@
 #include "GameBitmap.h"
 
+#include <algorithm>
+#include <cstring>
+
 void GameBitmap::DrawColourizedBitmap(uint8_t* ptrBitmapData, uint8_t colour, uint8_t* ptrScreenBuffer, uint32_t stride, int16_t posX, int16_t posY, uint8_t posHeight, uint8_t scale, uint8_t* ptrScreenAlphaBuffer)
 {
 	ptrScreenBuffer = (stride * posY + posX + ptrScreenBuffer);
@@ -255,6 +258,44 @@ void GameBitmap::DrawBitmap(uint8_t* ptrBitmapData, uint8_t* ptrScreenBuffer, ui
 		--height;
 	} while (height);
 };
+
+// port: DrawBitmap / DrawColourizedBitmap (ptrColour) with a scale, only the pixels within the clip area are written
+void GameBitmap::DrawScaledBitmapClipped(const uint8_t* ptrBitmapData, const uint8_t* ptrColour, uint8_t* ptrScreenBuffer, uint32_t stride, int32_t posX, int32_t posY, uint8_t height, uint8_t scale, int32_t clipWidth, int32_t clipHeight, uint8_t* ptrScreenAlphaBuffer)
+{
+	for (int32_t row = 0; row < height; row++)
+	{
+		const uint8_t* ptrRowData = ptrBitmapData;
+		for (int32_t line = 0; line < scale; line++)
+		{
+			const int32_t y = posY + row * scale + line;
+			if (y >= clipHeight)
+				return;
+			const ptrdiff_t lineOffset = (ptrdiff_t)stride * y;
+			int32_t x = posX;
+			ptrBitmapData = ptrRowData;
+			// a row: the count of the pixels that follow, a negative count of transparent pixels, 0 the end
+			while (const int8_t run = (int8_t)*ptrBitmapData++)
+			{
+				if (run < 0)
+				{
+					x -= run * scale;
+					continue;
+				}
+				for (int32_t i = 0; i < run; i++, x += scale)
+				{
+					const uint8_t pixel = *ptrBitmapData++;
+					const int32_t left = (std::max)(x, 0);
+					const int32_t right = (std::min)(x + scale, clipWidth);
+					if (y < 0 || left >= right)
+						continue;
+					memset(ptrScreenBuffer + lineOffset + left, ptrColour ? *ptrColour : pixel, right - left);
+					if (ptrScreenAlphaBuffer != nullptr)
+						memset(ptrScreenAlphaBuffer + lineOffset + left, 255, right - left);
+				}
+			}
+		}
+	}
+}
 
 void GameBitmap::DrawTransparentBitmap_2DE80(int16_t posX, int16_t posY, bitmap_pos_struct_t a3, uint8_t scale)//20ee80
 {
