@@ -23,6 +23,9 @@ extern int32_t mc1EntityCount;
 // port: the fixed creature chain (CreatureFollow_19550_19550, CreatureFollowLeader_1A390_1A390), mc1FollowFix of
 // config.json, off as the original in the regression tests and with the input recorded in DOSBox
 extern bool mc1FollowFixActive;
+// port: the buildings hold as many inhabitants as in the 320x200 mode (InitBuildingEntity_36DF0_371B0),
+// mc1HouseCapacityFix of config.json, always on in the regression tests and with the recorded input
+extern bool mc1HouseCapacityFixActive;
 extern uint8_t* textPointers_AE238_AE228[80];
 // the video mode is videoMode_12F02E_12F01E (Mc1Shared.h)
 extern uint8_t byte_939CC_939CC;
