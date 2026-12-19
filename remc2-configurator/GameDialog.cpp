@@ -56,10 +56,15 @@ GameDialog::GameDialog(wxWindow* parent, const Config::Settings::Game& g)
 	m_mc1FollowFix->SetValue(g.m_Mc1FollowFix);
 	m_mc1FollowFix->SetToolTip("Far dragon segments stay behind each other (the original stretches or collapses the chain); a creature of a dead leader goes alone (the original can freeze a puff of smoke).");
 
+	m_mc1HouseCapacityFix = new wxCheckBox(mc1Parent, wxID_ANY, "Fixed house capacity");
+	m_mc1HouseCapacityFix->SetValue(g.m_Mc1HouseCapacityFix);
+	m_mc1HouseCapacityFix->SetToolTip("The houses hold as many inhabitants as in the 320x200 mode (in the high res mode of the original only a quarter: the inhabitants multiply until spells fail).");
+
 	const wxSizerFlags innerFlags = wxSizerFlags(0).Expand().Border(wxALL, 6);
 	mc1Box->Add(entityRow, innerFlags);
 	mc1Box->Add(m_mc1SpellMenu, innerFlags);
 	mc1Box->Add(m_mc1FollowFix, innerFlags);
+	mc1Box->Add(m_mc1HouseCapacityFix, innerFlags);
 
 	// ── OK / Cancel ──────────────────────────────────────────────────────────
 	wxStdDialogButtonSizer* btnSizer = new wxStdDialogButtonSizer();
@@ -94,5 +99,6 @@ Config::Settings::Game GameDialog::GetSettings() const
 	g.m_Mc1EntityLimit = m_mc1EntityLimit->GetValue();
 	g.m_Mc1SpellMenu = m_mc1SpellMenu->GetValue();
 	g.m_Mc1FollowFix = m_mc1FollowFix->GetValue();
+	g.m_Mc1HouseCapacityFix = m_mc1HouseCapacityFix->GetValue();
 	return g;
 }

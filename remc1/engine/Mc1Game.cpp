@@ -44,6 +44,7 @@ Type_Mc1Settings_AE408_AE3F8* mc1Settings_AE408_AE3F8 = nullptr;
 Type_Mc1Entity* mc1Entities = nullptr;
 int32_t mc1EntityCount = 1000;
 bool mc1FollowFixActive = false;
+bool mc1HouseCapacityFixActive = true;
 uint8_t* textPointers_AE238_AE228[80];
 uint8_t byte_939CC_939CC = 1;
 uint8_t byte_939CD_939CD = 1;
@@ -535,6 +536,7 @@ int16_t ProcessCommandLine_34DD0_35190(uint16_t argc, char** argv)
 	const bool asOriginal = replayed || getenv("REMC1_RECORD");
 	mc1EntityCount = asOriginal ? 1000 : (std::min)((std::max)(mc1EntityLimit, 1000), 32767);
 	mc1FollowFixActive = !asOriginal && mc1FollowFix;
+	mc1HouseCapacityFixActive = asOriginal || mc1HouseCapacityFix; // the recordings are of the 320x200 mode
 	// port: and only with the recorded input, the real keyboard, mouse and joystick ignored
 	sdlInputLocked = replayed;
 	// port: the mouse steers the carpet, out of a window it would leave the game turning (Ctrl+F10 frees it)
