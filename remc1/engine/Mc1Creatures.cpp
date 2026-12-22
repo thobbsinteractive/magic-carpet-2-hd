@@ -281,8 +281,9 @@ void CreatureFollow_19550_19550(Type_Mc1Entity* entity)
 	if (leader->class_0x40_64 != 5)
 		MarkToFree_41E80_421C0(entity);
 	// FIX OF THE ORIGINAL (mc1FollowFixActive, not in the regressions): far (byte_0x3A 0) every 4th time the segment
-	// was put onto its leader, the chain stretched or collapsed; now behind it at word_0x38 then too, the mail only near
-	if (entity->byte_0x3A_58 || (mc1FollowFixActive && !(entity->index_0x3F_63 & 3)))
+	// was put onto its leader, the chain stretched or collapsed; now behind it at word_0x38 every frame as near (beyond the
+	// original view distance the chain is seen), the mail only near
+	if (entity->byte_0x3A_58 || mc1FollowFixActive)
 	{
 		entity->word_0x1E_30 = (int16_t)GetYawAngle_42150_42490((axis_3d*)&entity->position_0x48_72, (axis_3d*)&leader->position_0x48_72);
 		entity->word_0x20_32 = (int16_t)GetPitchAngle_42180_424C0(&entity->position_0x48_72, &leader->position_0x48_72);
