@@ -191,6 +191,8 @@ Config::Settings::Game Config::GetGame(const json& settings)
 		const auto& game = settings["game"];
 		if (game.contains("maxGameFps"))
 			gameValues.m_MaxGameFps = ReadIntValue(game, "maxGameFps"); // else the default (20)
+		if (game.contains("fixManaSphereColour"))
+			gameValues.m_FixManaSphereColour = ReadBoolValue(game, "fixManaSphereColour");
 		if (game.contains("menuFps"))
 			gameValues.m_MenuFps = ReadIntValue(game, "menuFps");
 		gameValues.m_SkipIntro = ReadBoolValue(game, "skipIntro");
@@ -887,6 +889,7 @@ void Config::SaveGameToDoc(Config::Settings::Game gameSettings)
 	auto& settingsEntry = GetOrCreateActiveSettingsEntry();
 	auto& game = GetOrCreate(settingsEntry, "game");
 	SetInt(game, "maxGameFps", gameSettings.m_MaxGameFps);
+	SetBool(game, "fixManaSphereColour", gameSettings.m_FixManaSphereColour);
 	SetInt(game, "menuFps", gameSettings.m_MenuFps);
 	SetBool(game, "skipIntro", gameSettings.m_SkipIntro);
 	SetInt(game, "mc1EntityLimit", gameSettings.m_Mc1EntityLimit);

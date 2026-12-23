@@ -3,6 +3,8 @@
 #include "Terrain.h"
 #include "../utilities/Maths.h"
 #include "Basic.h"
+#include "Effects.h"
+#include "read_config.h"
 #include "TextureMaps.h"
 
 // MC1 helpers shared by all renderers
@@ -126,4 +128,26 @@ type_animations1* RenderTmapAnimation(uint16_t tmap)
 Type_SpriteDef_D951C* RenderSpriteDef(int16_t index)
 {
 	return renderSprites ? renderSprites->spriteDef(index) : &spriteDefsTable_D951C[index];
+}
+
+// The sprite of a mana sphere holds the colour of its owner and its size, but the game renews it only while the sphere
+// moves: a sphere resting out of the range of the players keeps the colour of its previous owner (possession, lost
+// castle, dead wizard). Only the drawn colour is corrected here, the entity (its sprite, size and hit box) stays as it is.
+int16_t RenderSpriteIndex(const type_entity_0x6E8E* entity)
+{
+	const int16_t index = entity->spriteIndex_0x5A_90;
+	if (!fixManaSphereColour || RenderMc1() || entity->class_0x3F_63 != 10 || entity->model_0x40_64 != 39)
+		return index;
+	int size;
+	if (index >= 52 && index < 60) // without an owner: 8 sizes
+		size = index - 52;
+	else if (index >= 105 && index < 169) // 8 players with 8 sizes each
+		size = (index - 105) % 8;
+	else
+		return index;
+	const type_entity_0x6E8E* owner = Entities_EA3E4[entity->playerEntityIndex_0x94_148];
+	if (owner > Entities_EA3E4[0] && owner->class_0x3F_63 == 3 && !owner->playerData_0xA4_164x)
+		return index;
+	const int color = GetManaSphereColorIndexFromEntityId_369F0(entity->playerEntityIndex_0x94_148);
+	return color ? color + size : index;
 }

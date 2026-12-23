@@ -47,6 +47,7 @@ static void SetGamePaths(GamePaths& paths, const Config::Settings::Paths& config
 int config_skip_screen;
 int texturepixels = 32;
 int maxGameFps = 20; // all the games (MC2, MC1 and Hidden Worlds)
+bool fixManaSphereColour = true;
 int mc1EntityLimit = 32767;
 bool mc1SpellMenu = true;
 bool mc1FollowFix = true;
@@ -224,6 +225,7 @@ bool SetConfig() {
 
 	//Game
 	maxGameFps = settingsValue.m_Game.m_MaxGameFps;
+	fixManaSphereColour = settingsValue.m_Game.m_FixManaSphereColour;
 	menuFps = settingsValue.m_Game.m_MenuFps;
 	mc1EntityLimit = settingsValue.m_Game.m_Mc1EntityLimit;
 	mc1SpellMenu = settingsValue.m_Game.m_Mc1SpellMenu;
