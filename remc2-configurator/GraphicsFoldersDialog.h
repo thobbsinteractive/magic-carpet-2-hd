@@ -17,7 +17,7 @@ private:
 	static const char* const kGameLabels[kGameCount]; // shown in the dropdown
 
 	wxChoice* m_gameChoice;
-	int m_currentGame = kMagicCarpet2;
+	int m_currentGame = 0; // the first of the list
 	Config::Settings::Paths m_paths; // the edited paths of all the games (folder and enabled)
 
 	wxCheckBox* m_chkHighRes;
