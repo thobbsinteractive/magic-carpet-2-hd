@@ -1919,7 +1919,7 @@ void AilSetTimerFrequency_92930(int timerIdx, unsigned long hertz)//273930
 void AilSetTimerPeriod_A1840(int timerIdx, unsigned long hertz)
 {
 	AilLock_91BD0();
-	AilSetTimerPeriod_92890(timerIdx, PitFrequency_F4240 / hertz);
+	AilSetTimerPeriod_92890(timerIdx, MicrosecondsPerSecond_F4240 / hertz);
 	AilUnlock_91BF0();
 }
 
@@ -1941,7 +1941,7 @@ void SetTimerPeriod_A1810(int timerIdx, unsigned long microseconds)
 	*(int*)((char*)TimerPeriodsMicroSeconds_E3F1C + timerIdx) = microseconds;
 	*(int*)((char*)TimerPeriods_E3EDC + timerIdx) = 0;
 	UpdateTimerPeriod_A108F();
-	SOUND_SetTimerPeriod(timerIdx, microseconds / 1000);
+	SOUND_SetTimerPeriod(timerIdx, microseconds);
 	AilUnlock_91BF0();
 }
 
@@ -3797,7 +3797,7 @@ void InitSample_A38E0(HSAMPLE S)//2848e0
 
 void InitHqsound(HSAMPLE S) {
 	//test mark
-	bool same_mark = true;
+	bool same_mark = S->start_44mhz != nullptr && S->len44mark == S->len_4_5[0];
 	int comparesize = sample_mark;
 	if (comparesize > S->len_4_5[0])comparesize = S->len_4_5[0];
 	for (int i = 0; i < comparesize; i++)
@@ -3818,7 +3818,11 @@ void InitHqsound(HSAMPLE S) {
 		}
 
 		if (S->start_44mhz != nullptr)
+		{
+			SOUND_end_sample(S); // port: the mixer thread still reads the old buffer
 			free(S->start_44mhz);
+		}
+		S->len44mark = S->len_4_5[0];
 		if (fixspeedsound)
 			S->start_44mhz = malloc(S->len_4_5[0] * 2 * 2 * 2 * 2);
 		else
@@ -4800,7 +4804,7 @@ HMDIDRIVER InitAilDriver_A6FB0(AIL_DRIVER* ailDriver, IO_PARMS* io)//287fb0
 						hMdiDriver->timbre_trap = nullptr;
 						hMdiDriver->message_count = 0;
 						hMdiDriver->offset = 0;
-						hMdiDriver->interval_time_4 = PitFrequency_F4240 / preference_181DAC[11];
+						hMdiDriver->interval_time_4 = MicrosecondsPerSecond_F4240 / preference_181DAC[11];
 						hMdiDriver->disable_5 = 0;
 						hMdiDriver->master_volume = 127;
 						for (int i = 0; i < 16; i++)

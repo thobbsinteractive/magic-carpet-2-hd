@@ -2,12 +2,34 @@
 	"settings": [
 		{
 			"name": "Main",
-			"version":  "1.0",
+			"version": "3.0",
 			"isActive": true,
-			"paths": {
-				"gameFolder": "NETHERW",
-				"cdFolder": "CD_Files"
-			}
+			"description": [
+				"paths: the folders of each game. name: MagicCarpet, HiddenWorlds or MagicCarpet2, path: the folders of the game (key, value)"
+			],
+			"paths": [
+				{
+					"game": "MagicCarpet",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "HiddenWorlds",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "MagicCarpet2",
+					"path": [
+						{ "name": "gameFolder", "value": "MC2/NETHERW", "enabled": true },
+						{ "name": "cdFolder", "value": "MC2/CD_Files", "enabled": true }
+					]
+				}
+			]
 		}
 	]
 }

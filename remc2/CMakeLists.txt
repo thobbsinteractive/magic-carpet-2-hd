@@ -52,6 +52,7 @@ set(SOURCE_FILES_ENGINE
     "engine/GameRenderHD.h"
     "engine/GameRenderHW.cpp"
     "engine/GameRenderHW.h"
+    "engine/GameRenderInterface.cpp"
     "engine/GameRenderInterface.h"
     "engine/GameRenderNG.cpp"
     "engine/GameRenderNG.h"
@@ -250,12 +251,106 @@ set(SOURCE_FILES__portability
     "portability/xmi2mid.h"
 )
 source_group("Source Files\\portability" FILES ${SOURCE_FILES__portability})
+set(SOURCE_FILES_REMC1
+    "../remc1/Mc1Main.cpp"
+    "../remc1/Mc1Main.h"
+    "../remc1/engine/Select.cpp"
+    "../remc1/engine/Select.h"
+    "../remc1/engine/Mc1Hmi.cpp"
+    "../remc1/engine/Mc1Hmi.h"
+    "../remc1/engine/Mc1Sound.cpp"
+    "../remc1/engine/Mc1Sound.h"
+    "../remc1/engine/Mc1Movie.cpp"
+    "../remc1/engine/Mc1Movie.h"
+    "../remc1/engine/Mc1MainMenu.cpp"
+    "../remc1/engine/Mc1MainMenu.h"
+    "../remc1/engine/Mc1Level.cpp"
+    "../remc1/engine/Mc1Level.h"
+    "../remc1/engine/Mc1EntityTables.cpp"
+    "../remc1/engine/Mc1EntityTables.h"
+    "../remc1/engine/Mc1Entity.cpp"
+    "../remc1/engine/Mc1Entity.h"
+    "../remc1/engine/Mc1Scenery.cpp"
+    "../remc1/engine/Mc1Scenery.h"
+    "../remc1/engine/Mc1Terrain.cpp"
+    "../remc1/engine/Mc1SceneryActions.cpp"
+    "../remc1/engine/Mc1Spells.cpp"
+    "../remc1/engine/Mc1Models.cpp"
+    "../remc1/engine/Mc1World.cpp"
+    "../remc1/engine/Mc1Frame.cpp"
+    "../remc1/engine/Mc1Input.cpp"
+    "../remc1/engine/Mc1Minimap.cpp"
+    "../remc1/engine/Mc1Panel.cpp"
+    "../remc1/engine/Mc1Wizard.cpp"
+    "../remc1/engine/Mc1Render.cpp"
+    "../remc1/engine/Mc1PlayerEvents.cpp"
+    "../remc1/engine/Mc1Actions.cpp"
+    "../remc1/engine/Mc1Terrain.h"
+    "../remc1/engine/Mc1SceneryActions.h"
+    "../remc1/engine/Mc1Spells.h"
+    "../remc1/engine/Mc1Models.h"
+    "../remc1/engine/Mc1World.h"
+    "../remc1/engine/Mc1Frame.h"
+    "../remc1/engine/Mc1Input.h"
+    "../remc1/engine/Mc1Minimap.h"
+    "../remc1/engine/Mc1Panel.h"
+    "../remc1/engine/Mc1Wizard.h"
+    "../remc1/engine/Mc1Render.h"
+    "../remc1/engine/Mc1PlayerEvents.h"
+    "../remc1/engine/Mc1Actions.h"
+    "../remc1/engine/Mc1MenuText.cpp"
+    "../remc1/engine/Mc1MenuText.h"
+    "../remc1/engine/Mc1MenuSound.cpp"
+    "../remc1/engine/Mc1MenuSound.h"
+    "../remc1/engine/Mc1Menu.cpp"
+    "../remc1/engine/Mc1Menu.h"
+    "../remc1/engine/Mc1Shared.h"
+    "../remc1/engine/Mc1Screen.cpp"
+    "../remc1/engine/Mc1Screen.h"
+    "../remc1/engine/Mc1Blocks.cpp"
+    "../remc1/engine/Mc1Castle.cpp"
+    "../remc1/engine/Mc1ComputerWizard.cpp"
+    "../remc1/engine/Mc1Regression.cpp"
+    "../remc1/engine/Mc1Save.cpp"
+    "../remc1/engine/Mc1PauseMenu.cpp"
+    "../remc1/engine/Mc1Language.cpp"
+    "../remc1/engine/Mc1Rewind.cpp"
+    "../remc1/engine/Mc1Network.cpp"
+    "../remc1/engine/Mc1Creatures.cpp"
+    "../remc1/engine/Mc1Blocks.h"
+    "../remc1/engine/Mc1Castle.h"
+    "../remc1/engine/Mc1ComputerWizard.h"
+    "../remc1/engine/Mc1Regression.h"
+    "../remc1/engine/Mc1Save.h"
+    "../remc1/engine/Mc1PauseMenu.h"
+    "../remc1/engine/Mc1Language.h"
+    "../remc1/engine/Mc1Rewind.h"
+    "../remc1/engine/Mc1Network.h"
+    "../remc1/engine/Mc1Creatures.h"
+    "../remc1/engine/Mc1TextureMaps.cpp"
+    "../remc1/engine/Mc1TextureMaps.h"
+    "../remc1/engine/Mc1Install.cpp"
+    "../remc1/engine/Mc1Install.h"
+    "../remc1/engine/Mc1Files.cpp"
+    "../remc1/engine/Mc1Files.h"
+    "../remc1/engine/Mc1Graphics.cpp"
+    "../remc1/engine/Mc1Graphics.h"
+    "../remc1/engine/Mc1Search.cpp"
+    "../remc1/engine/Mc1Search.h"
+    "../remc1/engine/Mc1System.cpp"
+    "../remc1/engine/Mc1System.h"
+    "../remc1/engine/Mc1Game.cpp"
+    "../remc1/engine/Mc1Game.h"
+    "../remc1/engine/Mc1GameState.h"
+)
+source_group("Source Files\\remc1" FILES ${SOURCE_FILES_REMC1})
 set(ALL_FILES
     ${HEADER_FILES}
     ${SOURCE_FILES}
     ${SOURCE_FILES_ENGINE}
     ${SOURCE_FILES__portability}
     ${SOURCE_FILES__networklib}
+    ${SOURCE_FILES_REMC1}
 )
 
 ################################################################################
@@ -287,10 +382,46 @@ install(
 )
 install(
     DIRECTORY
-    ${CMAKE_SOURCE_DIR}/enhancedassets/music-ogg
-    ${CMAKE_SOURCE_DIR}/enhancedassets/graphics
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC2/music-ogg
+    DESTINATION bin/MC2
+)
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC1/music-ogg
+    DESTINATION bin/MC1
+)
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC1/languages
+    DESTINATION bin/MC1
+)
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/sound/awe32data
+    DESTINATION bin/sound
+)
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC2/graphics
+    DESTINATION bin/MC2
+)
+# only the graphics the game loads: the folder also holds the scripts that make them and their (untracked) work folders
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC1/graphics/high-res
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC1/graphics/fixed
+    DESTINATION bin/MC1/graphics
+)
+# the pause and spell menus: the PNGs only, not the .xcf they are made from
+install(
+    DIRECTORY
+    ${CMAKE_SOURCE_DIR}/enhancedassets/MC1/graphics/menu
+    DESTINATION bin/MC1/graphics
+    FILES_MATCHING PATTERN "*.png"
+)
+install(
+    DIRECTORY
     ${CMAKE_SOURCE_DIR}/enhancedassets/vr
-    ${CMAKE_SOURCE_DIR}/awe32data
     DESTINATION bin
 )
 

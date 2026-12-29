@@ -3,14 +3,43 @@
 		{
 			"name": "RenderRegressionTest",
 			"isActive": true,
-			"paths": {
-				"gameFolder": "NETHERW",
-				"cdFolder": "CD_Files"
-			},
+			"description": [
+				"paths: the folders of each game. name: MagicCarpet, HiddenWorlds or MagicCarpet2, path: the folders of the game (key, value)"
+			],
+			"paths": [
+				{
+					"game": "MagicCarpet",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "HiddenWorlds",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "MagicCarpet2",
+					"path": [
+						{ "name": "gameFolder", "value": "NETHERW", "enabled": true },
+						{ "name": "cdFolder", "value": "CD_Files", "enabled": true }
+					]
+				}
+			],
 			"sound": {
+				"paths": [
+					{
+						"game": "MagicCarpet2",
+						"path": [
+							{ "name": "oggFolder", "value": "MC2/music-ogg", "enabled": true }
+						]
+					}
+				],
 				"hqSound": true,
 				"oggMusic": true,
-				"oggFolder": "music-ogg",
 				"oggMusicAlternative": false,
 				"fixSpeedSound": false
 			},
@@ -39,7 +68,8 @@
 				"loggingLevel": "Debug",
 				"maxGameFps": 30,
 				"fmvFps": 20,
-				"skipIntro": true
+				"skipIntro": true,
+				"mc1SpellMenu": false
 			}
 		}
 	]

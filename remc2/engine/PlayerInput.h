@@ -47,6 +47,14 @@ extern int x_DWORD_17FF38; // weak
 extern int x_DWORD_17FF40; // weak
 
 void ProcessKeyboardPresses_17190();
+char StopSoundAndMusic_5BF10();
+void FindNearestEntity_70940();
+void HandleOptionsMenuButtonClick_19A70();
+void SwitchHelpMode_18AA0();
+int SelectSpell_6D4F0(type_str_611* a1, int16_t mouseX);
+void ChangeGameResolution_46B40();
+int ClearVgaMemory_906B4();
+signed int InitScanlineOffsets_90668(int a1);
 void MouseAndKeysEvents_17A00(int16_t turn);
 void PauseUnpauseGame_18BB0();
 void HandleButtonClick_191B0(int16_t hiSetting, char loSetting);
@@ -96,6 +104,10 @@ int RestoreCursorBackground_8CA16();
 void ClearCursorDrawnFlag_8CB1F();
 void UpdateMouseEventData_8CB3A(uint32_t mouse_states, int32_t mouse_posx, int32_t mouse_posy);
 signed int InstallMouse_8CEDF();
-int SetMouseBoundsScaled_9025C(__int16 a1, __int16 a2, __int16 a3, __int16 a4, unsigned __int16 a5, __int16 a6);
+void ClearScreenAndBlit_75C50();
+extern int mouseEventFlagB_180748;
+extern int mouseEventFlagA_180740;
+void DrawLine320_9025C(int16_t x1, int16_t y1, int16_t x2, int16_t y2, uint16_t color, int16_t flags);
 signed int CheckKeyboard_9A10A();
-__int16 ReadKeyboardShiftFlags_9D31C(__int16 result);
+void ReadKeyboard_9D31C();
+extern char keyShiftFlags_1806E5;

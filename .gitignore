@@ -57,6 +57,8 @@ flatpak/build-dir
 .cache
 
 !enhancedassets/*
+!enhancedassets/MC2/*
+!enhancedassets/MC1/*
 
 
 x64/debug.txt

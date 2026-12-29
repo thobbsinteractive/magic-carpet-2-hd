@@ -39,11 +39,16 @@ void FreeRenderSurfaces();
 void FreeRenderer();
 void VGA_Resize(int width, int height);
 void VGA_Blit(uint8_t* srcBuffer, uint8_t* alphaBuffer = nullptr);
+// interpolationFps: VGA_Blit holds the frame back when VGA_HoldFrame says so, VGA_ShowHeldFrame shows it
+extern bool (*VGA_HoldFrame)();
+void VGA_ShowHeldFrame();
 void SubBlit(uint16_t originalResWidth, uint16_t originalResHeight, uint8_t* alphaBuffer = nullptr);
 void ApplyAlphaBuffer(SDL_Surface* rgbaSurface, const uint8_t* alphaBuffer, int width, int height);
 void SetPolygons(ResourceType state, std::vector<RenderPolygon>* polygons);
 void SetTexture(ResourceType state, uint32_t index, uint8_t* pixels, uint32_t width, uint32_t height);
 void SubVulkanBlit(SDL_Surface* palettisedSurface, const uint8_t* alphaBuffer, SDL_Rect srcRect, SDL_Rect destRect);
+// The VR carpet: the day one whatever the level (MC1 sets it), else by the level's type
+extern bool vrCarpetDayOnly;
 void VGA_Debug_Blit(int width, int height, Uint8* srcBuffer);
 void VGA_Set_Palette(Uint8* Palettebuffer);
 void VGA_Set_Palette2(Uint8* Palettebuffer);
@@ -56,6 +61,7 @@ void Draw_letter(int letter_number, int pozx, int pozy);
 void Draw_letterToBuffer(int letter_number, int pozx, int pozy, uint8_t* buffer, char fontSize = 'M');
 //void VGA_Set_Cursor(posistruct posstrcursor,int count);
 void VGA_GotoXY(int x, int y);
+void VGA_ClearTextScreen(); // the empty text screen: its palette, black, the text at the top left
 int VGA_WhereX(); //returns current text cursor (x) coordinate
 int VGA_WhereY(); //returns current text cursor (y) coordinate
 POSITION VGA_WhereXY();
@@ -67,6 +73,9 @@ bool VGA_check_standart_input_status();
 uint16_t VGA_read_char_from_buffer();
 void VGA_Set_mouse(int16_t a1, int16_t a2);
 int PollSdlEvents();
+// the recorded input only (MC1 regression tests, REMC1_PLAY): the real keyboard, mouse and joystick ignored
+extern bool sdlInputLocked;
+void UnlockSdlInput();
 uint16_t TranslateSdlKeysToGameKeys(uint16_t scancode);
 uint32_t TranslateSdlMouseToGameMouse(SDL_MouseButtonEvent event);
 uint32_t TranslateButtonState(SDL_MouseButtonEvent button);
@@ -85,6 +94,7 @@ SDL_Rect GetDisplayByIndex(uint8_t index);
 SDL_Rect FindDisplayByResolution(uint32_t width, uint32_t height);
 void ToggleFullscreen();
 void ToggleFullscreen(bool fullScreen);
+void SetMouseGrabbed(bool grabbed); // Ctrl+F10 toggles
 bool HandleSpecialKeys(const SDL_Event& event);
 void SetMouseKeyboardScene(const Scene sceneId);
 void SetMouseKeyboardGameState(const GameState state);

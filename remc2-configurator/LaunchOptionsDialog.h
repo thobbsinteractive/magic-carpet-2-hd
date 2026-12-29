@@ -11,6 +11,16 @@ public:
 	std::string GetLaunchArguments() const;
 
 private:
+	// the games of the drop down: the label and the value of --game
+	struct GameOption
+	{
+		const char* label;
+		const char* argument;
+		int maxLevel; // the highest level of --set_level
+	};
+	static const GameOption s_games[];
+
+	wxChoice* m_game;
 	wxTextCtrl* m_extraArgs;
 	wxCheckBox* m_setLevel;
 	wxSpinCtrl* m_levelSpin;
@@ -24,6 +34,7 @@ private:
 	wxStaticText* m_commandLineLabel;
 
 	void BuildCommandLine();
+	void UpdateLevelRange();
 	void ParseAndApplyArguments(const std::string& args);
 
 	void OnControlChanged(wxCommandEvent&);

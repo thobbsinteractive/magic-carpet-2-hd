@@ -37,6 +37,9 @@
     <Compile Update="EnhancementsDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="EnhancementsMc1Dialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="RedistDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -44,11 +47,6 @@
     <None Remove="wix\remc2-installer.g.wxs" />
     <None Remove="wix\remc2-installer.g.wxs" />
     <None Include="wix\$(ProjectName).g.wxs" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Update="Extract\dosboxExtract-GOG-CD.conf">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="cd .\&#xD;&#xA;set ide=true&#xD;&#xA;&quot;$(TargetPath)&quot;" />

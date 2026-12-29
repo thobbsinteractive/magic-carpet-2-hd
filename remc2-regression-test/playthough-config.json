@@ -2,16 +2,36 @@
 	"settings": [
 		{
 			"name": "Main",
-			"version": "1.0",
+			"version": "3.0",
 			"isActive": true,
-			"paths": {
-				"description": [
-					"gameFolder: Main game content folder (after install). Path is relative to .exe",
-					"cdFolder: Main game cd content folder (after install). Path is relative to .exe"
-				],
-				"gameFolder": "NETHERW",
-				"cdFolder": "CD_Files"
-			},
+			"description": [
+				"paths: the folders of each game. name: MagicCarpet, HiddenWorlds or MagicCarpet2, path: the folders of the game (key, value)",
+				"gameFolder: Main game content folder (after install; MagicCarpet/HiddenWorlds: the CARPET.CD install folder). Path is relative to .exe",
+				"cdFolder: Main game cd content folder (MagicCarpet/HiddenWorlds: the folder of the CD files). Path is relative to .exe"
+			],
+			"paths": [
+				{
+					"game": "MagicCarpet",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "HiddenWorlds",
+					"path": [
+						{ "name": "gameFolder", "value": "MC1/CARPET.CD", "enabled": true },
+						{ "name": "cdFolder", "value": "MC1/CD_Files", "enabled": true }
+					]
+				},
+				{
+					"game": "MagicCarpet2",
+					"path": [
+						{ "name": "gameFolder", "value": "NETHERW", "enabled": true },
+						{ "name": "cdFolder", "value": "CD_Files", "enabled": true }
+					]
+				}
+			],
 			"sound": {
 				"description": [
 					"hqSound: sound is transfered from 11025,8bit,mono to 44000,16bit,stereo. using AWE32 record of MIDI",
@@ -20,15 +40,23 @@
 					"fixspeedsound: set true when sounds play double speed",
 					"maxSimultaniousSounds: Original was 10. Increasing might impact performance",
 					"speechFolder: location of the ripped CD speech tracks",
-					"autoShowObjectivesForForeignLanguages: auto displays objective and mission text when not english"
+					"autoShowObjectivesForForeignLanguages: auto displays objective and mission text when not english",
+					"paths: the folders of each game (name), path: speechFolder, oggFolder, awe32RomFolder (key, value)"
+				],
+				"paths": [
+					{
+						"game": "MagicCarpet2",
+						"path": [
+							{ "name": "speechFolder", "value": "CD_Files/SPEECH", "enabled": true },
+							{ "name": "oggFolder", "value": "MC2/music-ogg", "enabled": true }
+						]
+					}
 				],
 				"hqSound": true,
 				"oggMusic": true,
-				"oggFolder": "music-ogg",
 				"oggMusicAlternative": false,
 				"fixSpeedSound": false,
 				"maxSimultaniousSounds": 20,
-				"speechFolder": "CD_Files/SPEECH",
 				"autoShowObjectivesForForeignLanguages": true
 			},
 			"graphics": {
@@ -48,23 +76,31 @@
 						"gameResWidth: In Game resolution. If using software render keep this low",
 						"gameUiScale: Scale of the Game Mini/Map and UI '2' recommended for HD, 3 for higher. (Max 8) Will not allow spell menu to be wider than screen width",
 						"mapEntityScale: Makes the map markings bigger on top of their normal or gameUiScale size. 1 = normal, up to 4 = 4x bigger",
-						"useHighResGraphics: If set to true, highResGraphicsFolder must be set as well",
-						"highResGraphicsFolder: Directory with 128x128 textures. Path is relative to .exe",
-						"useFixedMenuGraphics: If set to true, fixedMenuGraphicsFolder folder must be set as well",
-						"fixedMenuGraphicsFolder: Directory with fixed menu graphics. Path is relative to .exe",
+						"useHighResGraphics: If set to true, the highResGraphicsFolder path must be set as well",
+						"useFixedMenuGraphics: If set to true, the fixedMenuGraphicsFolder path must be set as well",
 						"sky: Turns the sky on or off. Can be changed in-game",
 						"reflections: Turns the reflections on or off. Can be changed in-game",
 						"dynamicLighting: Turns the reflections on or off. Can be changed in-game",
-						"viewDistanceScale: Increases the view distance (will effect performance). '1' = Original distance, '2' = 2x, '3' = 3x (Max)"
+						"viewDistanceScale: Increases the view distance (will effect performance). '1' = Original distance, '2' = 2x, '3' = 3x (Max)",
+						"paths: the folders of each game (game), path: the graphics folders below (name, value, enabled: true = the game uses the folder)",
+						"highResGraphicsFolder: Directory with 128x128 textures. Path is relative to .exe",
+						"fixedMenuGraphicsFolder: Directory with fixed menu graphics. Path is relative to .exe"
+					],
+					"paths": [
+						{
+							"game": "MagicCarpet2",
+							"path": [
+								{ "name": "highResGraphicsFolder", "value": "MC2/graphics/high-res", "enabled": false },
+								{ "name": "fixedMenuGraphicsFolder", "value": "MC2/graphics/fixed/menu", "enabled": false }
+							]
+						}
 					],
 					"gameResWidth": 640,
 					"gameResHeight": 480,
 					"gameUiScale": 2,
 					"mapEntityScale": 1,
 					"useHighResGraphics": false,
-					"highResGraphicsFolder": "graphics/high-res",
 					"useFixedMenuGraphics": false,
-					"fixedMenuGraphicsFolder": "graphics/fixed/menu",
 					"sky": true,
 					"reflections": true,
 					"dynamicLighting": true,
@@ -89,7 +125,8 @@
 				"description": [
 					"maxGameFps: max frames per second in game. Locks the frame rate.  Delete or set to 0 to unlock"
 				],
-				"maxGameFps": 0
+				"maxGameFps": 0,
+				"mc1SpellMenu": false
 			},
 			"controls": {
 				"mouse": [

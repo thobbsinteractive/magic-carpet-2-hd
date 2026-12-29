@@ -518,14 +518,17 @@ extern uint8_t* Zero_pointer;
 
 volatile extern int16_t GameTimerTurn_17DB54; // 34EB54
 
-extern uint32_t PitFrequency_F4240;
+extern uint32_t MicrosecondsPerSecond_F4240;
 
 extern std::vector<Type_Message*>* m_Messages;
 
 constexpr uint32_t kTerrainAtlasId = 1024;
 constexpr uint32_t kSkyId = 1025;
 
-extern std::array<uint16_t, 504> m_spriteFrameCount;
+extern std::array<uint16_t, 0x211> m_spriteFrameCount; // MC2 504 tmaps, MC1 211h
+// the tile size of the terrain atlas sent to the HW renderer (UpdateTileTextures); 0 = none yet. It can be bigger than
+// the game's TileTextureSize_D41B5 (MC1 high-res: 128px tiles, the game in 32px), the renderer scales by the ratio
+extern uint32_t terrainAtlasTileSize;
 
 bool DefaultResolutions();
 

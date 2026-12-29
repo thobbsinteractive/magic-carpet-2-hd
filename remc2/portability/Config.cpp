@@ -152,15 +152,18 @@ Config::Settings Config::GetSettings(json& document)
 			settings.m_Name = ReadStringValue(entry, "name");
 			settings.m_Version = ReadStringValue(entry, "version");
 			settings.m_LaunchArguments = ReadStringValue(entry, "launchArguments");
-			settings.m_Paths = GetPaths(entry);
+			settings.m_Paths = GetSettingsPaths(entry);
 			settings.m_Multiplayer = GetMultiplayer(entry);
 			settings.m_Sound = GetSound(entry);
 			settings.m_Graphics = GetGraphics(entry);
 			settings.m_Game = GetGame(entry);
 			settings.m_Controls = GetControls(entry);
+			ReadOldFolders(entry, settings);
 			break;
 		}
 	}
+	// the sound folders each game has not set: after the old folders, which only fill what is not set
+	SetDefaultSoundPaths(settings.m_Sound.m_Paths);
 	return settings;
 }
 
@@ -186,8 +189,35 @@ Config::Settings::Game Config::GetGame(const json& settings)
 	if (settings.contains("game"))
 	{
 		const auto& game = settings["game"];
-		gameValues.m_MaxGameFps = ReadIntValue(game, "maxGameFps");
+		if (game.contains("language"))
+			gameValues.m_Language = ReadStringValue(game, "language");
+		if (game.contains("maxGameFps"))
+			gameValues.m_MaxGameFps = ReadIntValue(game, "maxGameFps"); // else the default (20)
+		if (game.contains("menuFps"))
+			gameValues.m_MenuFps = ReadIntValue(game, "menuFps");
 		gameValues.m_SkipIntro = ReadBoolValue(game, "skipIntro");
+		if (game.contains("mc1EntityLimit") && game["mc1EntityLimit"].is_number())
+			gameValues.m_Mc1EntityLimit = game["mc1EntityLimit"].get<int>();
+		if (game.contains("mc1SpellMenu"))
+			gameValues.m_Mc1SpellMenu = ReadBoolValue(game, "mc1SpellMenu");
+		if (game.contains("mc1FollowFix"))
+			gameValues.m_Mc1FollowFix = ReadBoolValue(game, "mc1FollowFix");
+		if (game.contains("mc1VolcanoFix"))
+			gameValues.m_Mc1VolcanoFix = ReadBoolValue(game, "mc1VolcanoFix");
+		if (game.contains("mc1CastleFix"))
+			gameValues.m_Mc1CastleFix = ReadBoolValue(game, "mc1CastleFix");
+		if (game.contains("mc1DeadWizardManaFix"))
+			gameValues.m_Mc1DeadWizardManaFix = ReadBoolValue(game, "mc1DeadWizardManaFix");
+		if (game.contains("mc1FarActive"))
+			gameValues.m_Mc1FarActive = ReadBoolValue(game, "mc1FarActive");
+		if (game.contains("mc1FarReflections"))
+			gameValues.m_Mc1FarReflections = ReadBoolValue(game, "mc1FarReflections");
+		if (game.contains("mc1MapEdgeFlags"))
+			gameValues.m_Mc1MapEdgeFlags = ReadBoolValue(game, "mc1MapEdgeFlags");
+		if (game.contains("mc1MapDiscs"))
+			gameValues.m_Mc1MapDiscs = ReadBoolValue(game, "mc1MapDiscs");
+		if (game.contains("mc1ContinuousManaBars"))
+			gameValues.m_Mc1ContinuousManaBars = ReadBoolValue(game, "mc1ContinuousManaBars");
 	}
 	return gameValues;
 }
@@ -357,20 +387,15 @@ Config::Settings::GameDetail Config::GetGameDetail(const json& graphics)
 		gameDetailValues.m_GameResHeight = ReadIntValue(gameDetail, "gameResHeight");
 		gameDetailValues.m_GameUiScale = ReadIntValue(gameDetail, "gameUiScale");
 		gameDetailValues.m_MapEntityScale = std::clamp(gameDetail.contains("mapEntityScale") ? ReadIntValue(gameDetail, "mapEntityScale") : 1, 1, 4);
-		gameDetailValues.m_UseHighResGraphics = ReadBoolValue(gameDetail, "useHighResGraphics");
-		gameDetailValues.m_HighResGraphicsFolder = ReadStringValue(gameDetail, "highResGraphicsFolder");
-		gameDetailValues.m_UseFixedMenuGraphics = ReadBoolValue(gameDetail, "useFixedMenuGraphics");
-		gameDetailValues.m_FixedMenuGraphicsFolder = ReadStringValue(gameDetail, "fixedMenuGraphicsFolder");
-		gameDetailValues.m_UseFixedTmaps = ReadBoolValue(gameDetail, "useFixedTmaps");
-		gameDetailValues.m_FixedTmapsFolder = ReadStringValue(gameDetail, "fixedTmapsFolder");
-		gameDetailValues.m_UseExtendedFonts = ReadBoolValue(gameDetail, "useExtendedFonts");
-		gameDetailValues.m_ExtendedFontsFolder = ReadStringValue(gameDetail, "extendedFontsFolder");
 		gameDetailValues.m_Sky = ReadBoolValue(gameDetail, "sky");
 		gameDetailValues.m_Reflections = ReadBoolValue(gameDetail, "reflections");
 		gameDetailValues.m_DynamicLighting = ReadBoolValue(gameDetail, "dynamicLighting");
 		gameDetailValues.m_ViewDistanceScale = ReadIntValue(gameDetail, "viewDistanceScale");
 		if (gameDetail.contains("fogScale"))
 			gameDetailValues.m_FogScale = ReadFloatValue(gameDetail, "fogScale");
+		if (gameDetail.contains("interpolationFps"))
+			gameDetailValues.m_InterpolationFps = ReadIntValue(gameDetail, "interpolationFps");
+		gameDetailValues.m_Paths = GetPaths(gameDetail);
 	}
 	return gameDetailValues;
 }
@@ -493,10 +518,8 @@ Config::Settings::Sound Config::GetSound(const json& settings)
 		soundValues.m_FixSpeedSound = ReadBoolValue(sound, "fixSpeedSound");
 		soundValues.m_AutoShowObjectivesForForeignLanguages = ReadBoolValue(sound, "autoShowObjectivesForForeignLanguages");
 		soundValues.m_MaxSimultaniousSounds = ReadIntValue(sound, "maxSimultaniousSounds");
-		soundValues.m_SpeechFolder = ReadStringValue(sound, "speechFolder");
 		soundValues.m_MusicType = ReadStringValue(sound, "musicType");
-		soundValues.m_Awe32RomFolder = ReadStringValue(sound, "awe32RomFolder");
-		soundValues.m_OggFolder = ReadStringValue(sound, "oggFolder");
+		soundValues.m_Paths = GetPaths(sound);
 		soundValues.m_OggMusicAlternative = ReadBoolValue(sound, "oggMusicAlternative");
 		soundValues.m_UseMagicCarpet1Music = ReadBoolValue(sound, "useMagicCarpet1Music");
 		soundValues.m_Awe32GmIntroMusic = ReadBoolValue(sound, "awe32GmIntroMusic");
@@ -505,16 +528,170 @@ Config::Settings::Sound Config::GetSound(const json& settings)
 	return soundValues;
 }
 
-Config::Settings::Paths Config::GetPaths(const json& settings)
+std::string Config::DefaultSoundPath(const std::string& game, const std::string& key)
 {
-	Config::Settings::Paths pathValues;
-	if (settings.contains("paths"))
+	using GameName = Settings::GameName;
+	using PathKey = Settings::PathKey;
+	if (key == PathKey::Awe32RomFolder)
+		return "sound/awe32data";
+	if (game == GameName::MagicCarpet2)
 	{
-		const auto& paths = settings["paths"];
-		pathValues.m_GameFolder = ReadStringValue(paths, "gameFolder");
-		pathValues.m_CdFolder = ReadStringValue(paths, "cdFolder");
+		if (key == PathKey::OggFolder)
+			return "MC2/music-ogg";
+		if (key == PathKey::SpeechFolder)
+			return "MC2/CD_Files/SPEECH";
 	}
-	return pathValues;
+	else if ((game == GameName::MagicCarpet || game == GameName::HiddenWorlds) && key == PathKey::OggFolder)
+		return "MC1/music-ogg";
+	return "";
+}
+
+void Config::SetDefaultSoundPaths(Settings::Paths& paths)
+{
+	using GameName = Settings::GameName;
+	using PathKey = Settings::PathKey;
+	for (const char* game : { GameName::MagicCarpet, GameName::HiddenWorlds, GameName::MagicCarpet2 })
+		for (const char* key : { PathKey::SpeechFolder, PathKey::OggFolder, PathKey::Awe32RomFolder })
+		{
+			const std::string value = DefaultSoundPath(game, key);
+			if (!value.empty() && !paths.Has(game, key))
+				paths.Set(game, key, value);
+		}
+}
+
+const Config::Settings::Path* Config::Settings::Paths::Find(const std::string& game, const std::string& name) const
+{
+	for (const auto& entry : m_Entries)
+		if (entry.m_Game == game)
+			for (const auto& path : entry.m_Path)
+				if (path.m_Name == name)
+					return &path;
+	return nullptr;
+}
+
+Config::Settings::Path* Config::Settings::Paths::Find(const std::string& game, const std::string& name)
+{
+	return const_cast<Path*>(static_cast<const Paths*>(this)->Find(game, name));
+}
+
+Config::Settings::Path& Config::Settings::Paths::FindOrAdd(const std::string& game, const std::string& name)
+{
+	if (Path* path = Find(game, name))
+		return *path;
+	auto entry = std::find_if(m_Entries.begin(), m_Entries.end(), [&game](const GamePaths& e) { return e.m_Game == game; });
+	if (entry == m_Entries.end())
+	{
+		m_Entries.push_back({ game, {} });
+		entry = m_Entries.end() - 1;
+	}
+	entry->m_Path.push_back({ name, "", true });
+	return entry->m_Path.back();
+}
+
+std::string Config::Settings::Paths::Get(const std::string& game, const std::string& name) const
+{
+	const Path* path = Find(game, name);
+	return path ? path->m_Value : "";
+}
+
+bool Config::Settings::Paths::Has(const std::string& game, const std::string& name) const
+{
+	return Find(game, name) != nullptr;
+}
+
+void Config::Settings::Paths::Set(const std::string& game, const std::string& name, const std::string& value)
+{
+	FindOrAdd(game, name).m_Value = value;
+}
+
+bool Config::Settings::Paths::IsEnabled(const std::string& game, const std::string& name) const
+{
+	const Path* path = Find(game, name);
+	return path && path->m_Enabled;
+}
+
+void Config::Settings::Paths::SetEnabled(const std::string& game, const std::string& name, bool enabled)
+{
+	FindOrAdd(game, name).m_Enabled = enabled;
+}
+
+// "paths": [ { "game": "<game>", "path": [ { "name": "<name>", "value": "<value>", "enabled": <bool> }, ... ] }, ... ]
+// (no "enabled": true)
+Config::Settings::Paths Config::GetPaths(const json& parent)
+{
+	Config::Settings::Paths pathsValues;
+	if (!parent.contains("paths") || !parent["paths"].is_array())
+		return pathsValues;
+	for (const auto& entry : parent["paths"])
+	{
+		if (!entry.is_object())
+			continue;
+		const std::string game = ReadStringValue(entry, "game");
+		if (game.empty() || !entry.contains("path") || !entry["path"].is_array())
+			continue;
+		for (const auto& path : entry["path"])
+		{
+			if (!path.is_object())
+				continue;
+			const std::string name = ReadStringValue(path, "name");
+			if (name.empty())
+				continue;
+			pathsValues.Set(game, name, ReadStringValue(path, "value"));
+			if (path.contains("enabled") && path["enabled"].is_boolean())
+				pathsValues.SetEnabled(game, name, path["enabled"].get<bool>());
+		}
+	}
+	return pathsValues;
+}
+
+Config::Settings::Paths Config::GetSettingsPaths(const json& settings)
+{
+	if (settings.contains("paths") && settings["paths"].is_array())
+		return GetPaths(settings);
+
+	// older configs
+	Config::Settings::Paths pathsValues;
+	const char* keys[] = { Settings::PathKey::GameFolder, Settings::PathKey::CdFolder };
+	if (settings.contains("games") && settings["games"].is_object())
+	{
+		// version 2.0: "games": { "<game>": { "paths": { "gameFolder": ..., "cdFolder": ... } } }
+		for (const auto& [name, game] : settings["games"].items())
+			if (game.is_object() && game.contains("paths") && game["paths"].is_object())
+				for (const char* key : keys)
+					if (game["paths"].contains(key))
+						pathsValues.Set(name, key, ReadStringValue(game["paths"], key));
+	}
+	else if (settings.contains("paths") && settings["paths"].is_object())
+	{
+		// version 1.0: "paths": { "gameFolder": ..., "cdFolder": ... } of Magic Carpet 2
+		for (const char* key : keys)
+			pathsValues.Set(Settings::GameName::MagicCarpet2, key, ReadStringValue(settings["paths"], key));
+	}
+	return pathsValues;
+}
+
+// older configs: the folders of Magic Carpet 2 were settings of sound and gameDetail (or of its "games" entry)
+void Config::ReadOldFolders(const json& settings, Settings& values)
+{
+	const char* mc2 = Settings::GameName::MagicCarpet2;
+	auto readOld = [&](Settings::Paths& paths, const json& section, const char* key) {
+		if (!paths.Has(mc2, key) && section.contains(key) && section[key].is_string())
+			paths.Set(mc2, key, section[key].get<std::string>());
+	};
+
+	if (settings.contains("sound"))
+		for (const char* key : { Settings::PathKey::SpeechFolder, Settings::PathKey::OggFolder, Settings::PathKey::Awe32RomFolder })
+			readOld(values.m_Sound.m_Paths, settings["sound"], key);
+
+	const char* graphicsKeys[] = { Settings::PathKey::HighResGraphicsFolder, Settings::PathKey::FixedMenuGraphicsFolder,
+		Settings::PathKey::FixedTmapsFolder, Settings::PathKey::ExtendedFontsFolder };
+	auto& gameDetailPaths = values.m_Graphics.m_GameDetail.m_Paths;
+	if (settings.contains("games") && settings["games"].contains(mc2) && settings["games"][mc2].contains("paths"))
+		for (const char* key : graphicsKeys)
+			readOld(gameDetailPaths, settings["games"][mc2]["paths"], key);
+	if (settings.contains("graphics") && settings["graphics"].contains("gameDetail"))
+		for (const char* key : graphicsKeys)
+			readOld(gameDetailPaths, settings["graphics"]["gameDetail"], key);
 }
 
 std::string Config::ReadFileToString(std::string fileName)
@@ -544,12 +721,37 @@ void Config::SaveLaunchArgumentsToDoc(Config::Settings settings)
 	SetString(settingsEntry, "launchArguments", settings.m_LaunchArguments);
 }
 
-void Config::SavePathsToDoc(Config::Settings::Paths pathSettings)
+void Config::SavePathsToDoc(const Config::Settings::Paths& paths)
 {
 	auto& settingsEntry = GetOrCreateActiveSettingsEntry();
-	auto& paths = GetOrCreate(settingsEntry, "paths");
-	SetString(paths, "gameFolder", pathSettings.m_GameFolder);
-	SetString(paths, "cdFolder", pathSettings.m_CdFolder);
+	// the "games" of version 2.0 and the "paths" object of version 1.0 are replaced by the "paths" array
+	settingsEntry.erase("games");
+	if (settingsEntry.contains("paths") && !settingsEntry["paths"].is_array())
+		settingsEntry.erase("paths");
+	SetString(settingsEntry, "version", ConfigVersion);
+	SetPaths(settingsEntry, paths);
+}
+
+void Config::SetPaths(json& parent, const Config::Settings::Paths& paths)
+{
+	json entries = json::array();
+	for (const auto& gamePaths : paths.m_Entries)
+	{
+		json entry = json::object();
+		entry["game"] = gamePaths.m_Game;
+		json pathArray = json::array();
+		for (const auto& path : gamePaths.m_Path)
+		{
+			json pathEntry = json::object();
+			pathEntry["name"] = path.m_Name;
+			pathEntry["value"] = path.m_Value;
+			pathEntry["enabled"] = path.m_Enabled;
+			pathArray.push_back(pathEntry);
+		}
+		entry["path"] = pathArray;
+		entries.push_back(entry);
+	}
+	parent["paths"] = entries;
 }
 
 void Config::SaveMultiplayerToDoc(Config::Settings::Multiplayer multiplayerSettings)
@@ -570,18 +772,19 @@ void Config::SaveSoundToDoc(Config::Settings::Sound soundSettings)
 {
 	auto& settingsEntry = GetOrCreateActiveSettingsEntry();
 	auto& sound = GetOrCreate(settingsEntry, "sound");
+	SetPaths(sound, soundSettings.m_Paths);
 	SetBool(sound, "hqSound", soundSettings.m_HqSound);
-	SetString(sound, "oggFolder", soundSettings.m_OggFolder);
 	SetBool(sound, "oggMusicAlternative", soundSettings.m_OggMusicAlternative);
 	SetBool(sound, "fixSpeedSound", soundSettings.m_FixSpeedSound);
 	SetBool(sound, "autoShowObjectivesForForeignLanguages", soundSettings.m_AutoShowObjectivesForForeignLanguages);
 	SetInt(sound, "maxSimultaniousSounds", soundSettings.m_MaxSimultaniousSounds);
-	SetString(sound, "speechFolder", soundSettings.m_SpeechFolder);
 	SetString(sound, "musicType", soundSettings.m_MusicType);
-	SetString(sound, "awe32RomFolder", soundSettings.m_Awe32RomFolder);
 	SetBool(sound, "useMagicCarpet1Music", soundSettings.m_UseMagicCarpet1Music);
 	SetBool(sound, "awe32GmIntroMusic", soundSettings.m_Awe32GmIntroMusic);
 	SetInt(sound, "awe32BufferMs", soundSettings.m_Awe32BufferMs);
+	// the folders of older configs, now in the paths
+	for (const char* key : { Settings::PathKey::SpeechFolder, Settings::PathKey::OggFolder, Settings::PathKey::Awe32RomFolder })
+		sound.erase(key);
 }
 
 void Config::SaveGraphicsToDoc(Config::Settings::Graphics graphics)
@@ -605,23 +808,21 @@ void Config::SaveGameDetailToDoc(Config::Settings::GameDetail gameDetail)
 	auto& settingsEntry = GetOrCreateActiveSettingsEntry();
 	auto& gfx = GetOrCreate(settingsEntry, "graphics");
 	auto& gd = GetOrCreate(gfx, "gameDetail");
+	SetPaths(gd, gameDetail.m_Paths);
 	SetInt(gd, "gameResWidth", gameDetail.m_GameResWidth);
 	SetInt(gd, "gameResHeight", gameDetail.m_GameResHeight);
 	SetInt(gd, "gameUiScale", gameDetail.m_GameUiScale);
 	SetInt(gd, "mapEntityScale", gameDetail.m_MapEntityScale);
-	SetBool(gd, "useHighResGraphics", gameDetail.m_UseHighResGraphics);
-	SetString(gd, "highResGraphicsFolder", gameDetail.m_HighResGraphicsFolder);
-	SetBool(gd, "useFixedMenuGraphics", gameDetail.m_UseFixedMenuGraphics);
-	SetString(gd, "fixedMenuGraphicsFolder", gameDetail.m_FixedMenuGraphicsFolder);
-	SetBool(gd, "useFixedTmaps", gameDetail.m_UseFixedTmaps);
-	SetString(gd, "fixedTmapsFolder", gameDetail.m_FixedTmapsFolder);
-	SetBool(gd, "useExtendedFonts", gameDetail.m_UseExtendedFonts);
-	SetString(gd, "extendedFontsFolder", gameDetail.m_ExtendedFontsFolder);
 	SetBool(gd, "sky", gameDetail.m_Sky);
 	SetBool(gd, "reflections", gameDetail.m_Reflections);
 	SetBool(gd, "dynamicLighting", gameDetail.m_DynamicLighting);
 	SetInt(gd, "viewDistanceScale", gameDetail.m_ViewDistanceScale);
 	SetFloat(gd, "fogScale", gameDetail.m_FogScale);
+	SetInt(gd, "interpolationFps", gameDetail.m_InterpolationFps);
+	// the folders of older configs, now in the paths
+	for (const char* key : { Settings::PathKey::HighResGraphicsFolder, Settings::PathKey::FixedMenuGraphicsFolder,
+		Settings::PathKey::FixedTmapsFolder, Settings::PathKey::ExtendedFontsFolder })
+		gd.erase(key);
 }
 
 void Config::SaveThreadingToDoc(Config::Settings::Threading threading)
@@ -691,8 +892,23 @@ void Config::SaveGameToDoc(Config::Settings::Game gameSettings)
 {
 	auto& settingsEntry = GetOrCreateActiveSettingsEntry();
 	auto& game = GetOrCreate(settingsEntry, "game");
+	SetString(game, "language", gameSettings.m_Language);
 	SetInt(game, "maxGameFps", gameSettings.m_MaxGameFps);
+	SetInt(game, "menuFps", gameSettings.m_MenuFps);
 	SetBool(game, "skipIntro", gameSettings.m_SkipIntro);
+	SetInt(game, "mc1EntityLimit", gameSettings.m_Mc1EntityLimit);
+	SetBool(game, "mc1SpellMenu", gameSettings.m_Mc1SpellMenu);
+	SetBool(game, "mc1FollowFix", gameSettings.m_Mc1FollowFix);
+	SetBool(game, "mc1VolcanoFix", gameSettings.m_Mc1VolcanoFix);
+	SetBool(game, "mc1CastleFix", gameSettings.m_Mc1CastleFix);
+	SetBool(game, "mc1DeadWizardManaFix", gameSettings.m_Mc1DeadWizardManaFix);
+	SetBool(game, "mc1FarActive", gameSettings.m_Mc1FarActive);
+	SetBool(game, "mc1FarReflections", gameSettings.m_Mc1FarReflections);
+	SetBool(game, "mc1MapEdgeFlags", gameSettings.m_Mc1MapEdgeFlags);
+	SetBool(game, "mc1MapDiscs", gameSettings.m_Mc1MapDiscs);
+	game.erase("mc1LargeMapScreen"); // the large map screen at any resolution but 320x200 and 640x480 now
+	SetBool(game, "mc1ContinuousManaBars", gameSettings.m_Mc1ContinuousManaBars);
+	game.erase("mc1MaxGameFps"); // one maxGameFps for all the games now
 }
 
 void Config::SaveControlsToDoc(Config::Settings::Controls controlSettings)

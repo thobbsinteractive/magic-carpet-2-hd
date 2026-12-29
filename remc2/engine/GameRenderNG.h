@@ -90,6 +90,7 @@ private:
 	type_E9C38_smalltit* m_tiles = terrainTiles_E9C38;//the original grid, own storage for a bigger one
 	std::vector<type_E9C38_smalltit> m_ownTiles;
 	int64_t m_cutOffDistance = 0;//64 bits: a view distance from 10
+	int64_t m_drawCutOff = 0;//this frame's cut-off: m_cutOffDistance, or view distance 1 for the MC1 stereogram
 	int64_t m_fogStart = 0;
 	int64_t m_fogEnd = 0;
 	int64_t m_standardFogStart = 0;//the fog of view distance 1 (FadesInStandardFog)
@@ -150,7 +151,7 @@ private:
 	int DrawnWidth() const { return m_largeScreen ? viewPort.Width_DE564 : viewPort.Width_DE564 & ~3; }
 	void DrawSky_40950(int16_t roll);
 	void DrawSkyRows(int firstRow, int endRow);
-	void BlendBlurBuffer(uint8_t* screen, const uint8_t* buffer, bool swapFirstGroup);
+	void BlendBlurBuffer(uint8_t* screen, const uint8_t* buffer, bool swapFirstGroup, bool swapAll);
 	void SmoothViewPort();
 	enum class TerrainProjection { Plain, Reflections, Cave };
 
@@ -165,13 +166,14 @@ private:
 	void DrawCaveTile(TerrainVertex quad[4], int index);
 	void DrawReflectedTile(TerrainVertex quad[4], int index);
 	void DrawTerrainTile(TerrainVertex quad[4], int index, bool water);
+	void DrawMc1StereogramDepthTile(TerrainVertex quad[4], int index);
 	void DrawSprite_41BD3(uint32 pass);
 	void DrawRotatedSprite(uint32 pass);
 	void DrawUprightSprite(uint32 pass);
 	void DrawSpriteSpan(const int8_t* texels, const SpriteColumn* columns, uint8_t* screen, const type_unk_F0E20x* steps, int length, int lastMode);
 	enum class SpriteChoice { Draw, Skip, KeepPrevious };
-	void DrawSprites_3E360(int tileIndex);
-	void DrawEntity(type_entity_0x6E8E* entity, const type_E9C38_smalltit& tile, Type_Sprite*& sprite);
+	void DrawSprites_3E360(int tileIndex, bool mc1Depth = false); // mc1Depth: MC1 2F170
+	void DrawEntity(type_entity_0x6E8E* entity, const type_E9C38_smalltit& tile, Type_Sprite*& sprite, bool mc1Depth);
 	void EntityViewPosition(const type_entity_0x6E8E* entity, const type_E9C38_smalltit& tile, int& across, int& depth) const;
 	int SpriteLight(int64_t distance);
 	void ProjectSprite(int across, int height, int depth);
