@@ -17,7 +17,8 @@
 extern type_str_164 unk_F42B0x[1136];
 extern type_str_160 str_D7BD6[157];
 extern bool IsAfterLoad;
-extern void LoadFixedFonts(int fontStructIndex, char* type);
+extern bool UseExtendedFonts();
+void LoadFixedFonts(int fontStructIndex, char* type);
 
 bool SaveLevelSLEV_55250(uint8_t savefileindex, char* filenameindex);//SLEV1
 bool SaveLevelSMAP_55320(uint8_t savefileindex, char* filenameindex);
@@ -35,6 +36,8 @@ static uint8_t NearestPaletteIndex(uint8_t r, uint8_t g, uint8_t b, const TColor
 static void EncodeRLE(const uint8_t* raw, const uint8_t* hasAlpha, int w, int h, std::vector<uint8_t>& out);
 static bool PatchSprite(bitmap_pos_struct2_t* tabBase, uint8_t* datBase, size_t& datUsed, size_t datCapacity, int spriteIndex, const char* pngPath, 
 	const TColor* palette, int paletteSize);
+bool EncodeFixedMenuSprite(const char* pngPath, const TColor* palette, int paletteSize,
+	std::vector<uint8_t>& rleData, uint8_t& width, uint8_t& height);
 void LoadFixedMenuGraphics();
 void LoadSpr_47160();
 void LoadTextureData(__int16 vgaTypeResolution, MapType_t MapType, uint8_t* textureBuffer);

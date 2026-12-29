@@ -51,7 +51,7 @@ bool m_pressed = false;
 uint16_t m_lastScancode = 0;
 Scene m_Scene = Scene::PREAMBLE_MENU;
 
-const char* default_caption = "Magic Carpet 2 HD - (Community Update)";
+const char* default_caption = "Magic Carpet HD";
 
 bool m_initiated = false;
 Uint8 tempPalettebuffer[768];
@@ -628,6 +628,14 @@ void Draw_letterToBuffer(int letter_number, int pozx, int pozy, uint8_t* buffer,
 		}
 };
 
+void VGA_ClearTextScreen() {
+	if (!m_gamePalletisedSurface)
+		return;
+	Set_basic_Palette1();
+	Draw_black();
+	VGA_GotoXY(0, 0);
+}
+
 void VGA_GotoXY(int x, int y) {
 	lastpoz = y * textwidth + x;
 };
@@ -661,6 +669,11 @@ void VGA_Draw_string(char* wrstring) {
 		if (wrstring[i] == '\n')
 		{
 			lastpoz += textwidth - lastpoz % textwidth;
+		}
+		else if (wrstring[i] == '\r')
+		{
+			// back to the start of the line (the progress of MC1 rewrites its line)
+			lastpoz -= lastpoz % textwidth;
 		}
 		else
 		{
@@ -973,6 +986,11 @@ void ToggleFullscreen(bool fullScreen) {
 	SDL_SetWindowGrab(m_window, m_settingWindowGrabbed ? SDL_TRUE : SDL_FALSE);
 }
 
+void SetMouseGrabbed(bool grabbed) {
+	m_settingWindowGrabbed = grabbed;
+	SDL_SetWindowGrab(m_window, m_settingWindowGrabbed ? SDL_TRUE : SDL_FALSE);
+}
+
 void ToggleMouseGrabbed() {
 	m_settingWindowGrabbed = !m_settingWindowGrabbed;
 	SDL_SetWindowGrab(m_window, m_settingWindowGrabbed ? SDL_TRUE : SDL_FALSE);
@@ -991,6 +1009,10 @@ bool HandleSpecialKeys(const SDL_Event &event) {
 	return specialKey;
 }
 
+bool sdlInputLocked = false;
+// the last position the game warped the mouse to (VGA): the mouse left there when the window loses it
+static int16_t lastWarpX = 320, lastWarpY = 240;
+
 int PollSdlEvents()
 {
 	SDL_Event event;
@@ -999,10 +1021,23 @@ int PollSdlEvents()
 
 	while (SDL_PollEvent(&event))
 	{
+		if (sdlInputLocked)
+		{
+			switch (event.type)
+			{
+			case SDL_KEYDOWN: case SDL_KEYUP: case SDL_TEXTINPUT: case SDL_TEXTEDITING:
+			case SDL_MOUSEMOTION: case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: case SDL_MOUSEWHEEL:
+			case SDL_JOYAXISMOTION: case SDL_JOYBALLMOTION: case SDL_JOYHATMOTION: case SDL_JOYBUTTONDOWN: case SDL_JOYBUTTONUP:
+			case SDL_CONTROLLERAXISMOTION: case SDL_CONTROLLERBUTTONDOWN: case SDL_CONTROLLERBUTTONUP:
+				continue;
+			}
+		}
 		switch (event.type)
 		{
 		case SDL_WINDOWEVENT:
 		{
+			if (!sdlInputLocked && (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST || event.window.event == SDL_WINDOWEVENT_LEAVE))
+				MouseEvents(1, lastWarpX, lastWarpY); // no motion while the mouse is out
 			if (event.window.event == SDL_WINDOWEVENT_EXPOSED || event.window.event == SDL_WINDOWEVENT_RESIZED)
 			{
 				int newWidth = 0;
@@ -1101,7 +1136,8 @@ int PollSdlEvents()
 		case SDL_QUIT: return 0;
 		}
 	}
-	gamepad_poll_data(&gpe);
+	if (!sdlInputLocked)
+		gamepad_poll_data(&gpe);
 
 	return 1;
 }
@@ -1114,9 +1150,19 @@ void SetMouseEvents(uint32_t buttons, int16_t x, int16_t y)
 
 void VGA_Set_mouse(int16_t x, int16_t y)
 {
+	lastWarpX = x;
+	lastWarpY = y;
 	ScaleDownMouseCoordsToVga(x, y);
-	SDL_WarpMouseInWindow(m_window, x, y);
+	if (!sdlInputLocked)
+		SDL_WarpMouseInWindow(m_window, x, y);
 	joystick_set_env(x, y);
+}
+
+// the input given back to the player: the mouse to where the game warped it while locked
+void UnlockSdlInput()
+{
+	sdlInputLocked = false;
+	VGA_Set_mouse(lastWarpX, lastWarpY);
 }
 
 void ScaleUpMouseCoordsToVga(int16_t& x, int16_t& y)
@@ -1180,6 +1226,45 @@ void ScaleDownMouseCoordsToVga(int16_t& x, int16_t& y)
 	}
 }
 
+// interpolationFps (SmoothMotion in Basic.cpp): the frame of a tick is shown after the frames in between. They draw
+// into the same buffers, so the held one is put aside: the screen, its alpha, the polygons of the HW renderer.
+bool (*VGA_HoldFrame)() = nullptr;
+static struct HeldFrame
+{
+	uint8_t* screen = nullptr;   // the game's buffers, given back as they were
+	uint8_t* alpha = nullptr;
+	std::vector<uint8_t> pixels, alphaPixels;
+	std::vector<std::vector<RenderPolygon>> views;
+} held;
+
+static void HoldFrame(uint8_t* srcBuffer, uint8_t* alphaBuffer)
+{
+	const size_t size = (size_t)m_gamePalletisedSurface->h * m_gamePalletisedSurface->w;
+	held.screen = srcBuffer;
+	held.alpha = alphaBuffer;
+	held.pixels.assign((uint8_t*)m_gamePalletisedSurface->pixels, (uint8_t*)m_gamePalletisedSurface->pixels + size);
+	if (alphaBuffer)
+		held.alphaPixels.assign(alphaBuffer, alphaBuffer + size);
+	if (m_vulkanRenderer)
+		m_vulkanRenderer->SwapViews(held.views);
+}
+
+void VGA_ShowHeldFrame()
+{
+	const size_t size = (size_t)m_gamePalletisedSurface->h * m_gamePalletisedSurface->w;
+	if (held.pixels.size() == size)
+	{
+		memcpy(m_gamePalletisedSurface->pixels, held.pixels.data(), size);
+		if (held.screen)
+			memcpy(held.screen, held.pixels.data(), size);
+		if (held.alpha && held.alphaPixels.size() == size)
+			memcpy(held.alpha, held.alphaPixels.data(), size);
+	}
+	if (m_vulkanRenderer)
+		m_vulkanRenderer->SwapViews(held.views);
+	SubBlit(m_iOrigw, m_iOrigh, held.alpha);
+}
+
 void VGA_Blit(uint8_t* srcBuffer, uint8_t* alphaBuffer) {
 	if (unitTests)return;
 
@@ -1209,15 +1294,21 @@ void VGA_Blit(uint8_t* srcBuffer, uint8_t* alphaBuffer) {
 	if (SDL_MUSTLOCK(m_gamePalletisedSurface)) {
 		SDL_UnlockSurface(m_gamePalletisedSurface);
 	}
-	SubBlit(m_iOrigw, m_iOrigh, alphaBuffer);
+	if (VGA_HoldFrame != nullptr && VGA_HoldFrame())
+		HoldFrame(srcBuffer, alphaBuffer); // shown later (interpolationFps)
+	else
+		SubBlit(m_iOrigw, m_iOrigh, alphaBuffer);
 	SOUND_UPDATE();
 }
 
+bool vrCarpetDayOnly = false;
+
 void SubVulkanBlit(SDL_Surface* palettisedSurface, const uint8_t* alphaBuffer, SDL_Rect srcRect, SDL_Rect destRect)
 {
-	// The VR carpet matches the level: day, night or cave
+	// The VR carpet matches the level: day, night or cave (MC1: always day)
 	if (auto* openXRRenderer = dynamic_cast<OpenXRRenderer*>(m_vulkanRenderer))
-		openXRRenderer->SetCarpetLevelType(static_cast<int>(world_D41A0.terrain_2FECE.MapType));
+		openXRRenderer->SetCarpetLevelType(vrCarpetDayOnly ? static_cast<int>(MapType_t::Day)
+			: static_cast<int>(world_D41A0.terrain_2FECE.MapType));
 	if (m_vulkanRenderer->BeginFrame(palettisedSurface, alphaBuffer, srcRect, destRect))
 	{
 		m_vulkanRenderer->EndFrame();
@@ -1382,6 +1473,8 @@ void VGA_Debug_Blit(int width, int height, Uint8* buffer) {
 
 void VGA_close()
 {
+	if (!m_initiated)
+		return;
 	clean_up_sound();
 	gamepad_sdl_close();
 	SDL_FreeSurface(m_surfaceFont);
@@ -1393,6 +1486,7 @@ void VGA_close()
 	SDL_DestroyWindow(m_window);
 	m_window = nullptr;
 	SDL_Quit();
+	m_initiated = false; // a later VGA_Init (MC1 after the selector) opens the window again
 	//free(m_currentPalletColours);
 }
 

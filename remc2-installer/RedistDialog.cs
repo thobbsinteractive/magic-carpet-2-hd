@@ -19,7 +19,15 @@ namespace WixSharpSetup
             InitializeComponent();
 
             this.FormClosing += RedistDialog_FormClosing;
+            this.Shown += RedistDialog_Shown;
         }
+
+		private void RedistDialog_Shown(object sender, EventArgs e)
+		{
+			// an uninstall goes from the progress to the end: nothing to install
+			if (Runtime.Session.IsUninstalling())
+				Shell.GoNext();
+		}
    
         private bool InstallRedist()
         {
@@ -77,7 +85,7 @@ namespace WixSharpSetup
         {
 			if (!_runClicked)
 			{
-				if (MessageBox.Show("Are you sure you want to skip installing the C++ Redistributable? You cannot run Magic Carpet 2 HD without it!", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+				if (MessageBox.Show("Are you sure you want to skip installing the C++ Redistributable? You cannot run Magic Carpet HD without it!", "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
 					Shell.GoNext();
 			}
 			else

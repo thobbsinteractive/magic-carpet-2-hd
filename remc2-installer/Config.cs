@@ -8,7 +8,8 @@ namespace remc2_installer
 		public string version { get; set; }
 		public bool isActive { get; set; }
 		public string launchArguments { get; set; }
-		public Paths paths { get; set; }
+		public string[] description { get; set; }
+		public List<GamePaths> paths { get; set; }
 		public Multiplayer multiplayer { get; set; }
 		public Sound sound { get; set; }
 		public Graphics graphics { get; set; }
@@ -24,27 +25,34 @@ namespace remc2_installer
 		public string clientServerIp { get; set; }
 	}
 
-	public class Paths
+	// a "paths" section: per game ("game") its path entries
+	public class GamePaths
 	{
-		public string[] description { get; set; }
-		public string gameFolder { get; set; }
-		public string cdFolder { get; set; }
+		public string game { get; set; }
+		public List<PathEntry> path { get; set; }
+	}
+
+	// a folder of a game; enabled: the game uses it (the enhanced graphics of graphics.gameDetail; the other folders
+	// are always used)
+	public class PathEntry
+	{
+		public string name { get; set; }
+		public string value { get; set; }
+		public bool enabled { get; set; } = true;
 	}
 
 	public class Sound
 	{
 		public string[] description { get; set; }
+		public List<GamePaths> paths { get; set; }
 		public bool hqSound { get; set; }
 		public bool fixSpeedSound { get; set; }
 		public int maxSimultaniousSounds { get; set; }
-		public string speechFolder { get; set; }
 		public bool autoShowObjectivesForForeignLanguages { get; set; }
 		public string musicType { get; set; }
-		public string awe32RomFolder { get; set; }
 		public bool useMagicCarpet1Music { get; set; }
 		public bool awe32GmIntroMusic { get; set; } = true;
 		public int awe32BufferMs { get; set; } = 200;
-		public string oggFolder { get; set; }
 		public bool oggMusicAlternative { get; set; }
 	}
 
@@ -66,23 +74,17 @@ namespace remc2_installer
 	public class GameDetail
 	{
 		public string[] description { get; set; }
+		public List<GamePaths> paths { get; set; }
 		public int gameResWidth { get; set; }
 		public int gameResHeight { get; set; }
 		public int gameUiScale { get; set; }
 		public int mapEntityScale { get; set; }
-		public bool useHighResGraphics { get; set; }
-		public string highResGraphicsFolder { get; set; }
-		public bool useFixedMenuGraphics { get; set; }
-		public string fixedMenuGraphicsFolder { get; set; }
-		public bool useFixedTmaps { get; set; }
-		public string fixedTmapsFolder { get; set; }
-		public bool useExtendedFonts { get; set; }
-		public string extendedFontsFolder { get; set; }
 		public bool sky { get; set; }
 		public bool reflections { get; set; }
 		public bool dynamicLighting { get; set; }
 		public int viewDistanceScale { get; set; }
 		public float fogScale { get; set; }
+		public int interpolationFps { get; set; } = -1;
 	}
 
 	public class Threading
@@ -119,6 +121,12 @@ namespace remc2_installer
 		public bool enabled { get; set; } = false;
 		public int eyeWidth { get; set; } = 1680;
 		public int eyeHeight { get; set; } = 1760;
+		public int eyeSeparation { get; set; } = 10;
+		public float eyeCentreOffset { get; set; } = 0.0f;
+		public bool swapEyes { get; set; } = false;
+		public float hudDistance { get; set; } = 2.0f;
+		public float hudAngle { get; set; } = 40.0f;
+		public float carpetHeight { get; set; } = 0.8f;
 	}
 
 	public class LookingGlass
@@ -153,7 +161,20 @@ namespace remc2_installer
 	public class Game
 	{
 		public string[] description { get; set; }
+		public string language { get; set; } = "";         // all the games: en, fr, de, it, es, sv, cs, pl, ask or empty (not chosen yet)
 		public int maxGameFps { get; set; }
+		public int menuFps { get; set; } = 30;
+		public int mc1EntityLimit { get; set; } = 32767;   // MC1 / HW entities, 1000 as the original
+		public bool mc1SpellMenu { get; set; } = true;     // MC1 / HW: Ctrl in flight shows the spell menu
+		public bool mc1FollowFix { get; set; } = true;
+		public bool mc1VolcanoFix { get; set; } = true;
+		public bool mc1CastleFix { get; set; } = true;
+		public bool mc1DeadWizardManaFix { get; set; } = true;
+		public bool mc1FarActive { get; set; } = true;
+		public bool mc1FarReflections { get; set; } = true;
+		public bool mc1MapEdgeFlags { get; set; } = false;
+		public bool mc1MapDiscs { get; set; } = true;
+		public bool mc1ContinuousManaBars { get; set; } = true;
 	}
 
 	public class Controls

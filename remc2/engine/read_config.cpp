@@ -6,6 +6,7 @@
 #include <ctype.h>
 
 #include "global_types.h"
+#include "engine_support.h"
 #include "../portability/OpenXRDevice.h"
 #include <filesystem>
 #include <stdio.h>
@@ -24,9 +25,41 @@
 #include "../portability/port_sdl_sound.h"
 #include "../portability/port_time.h"
 
+GamePaths magicCarpetPaths = { "MC1/CARPET.CD", "MC1/CD_Files" };
+GamePaths hiddenWorldsPaths = { "MC1/CARPET.CD", "MC1/CD_Files" };
+Mc1GraphicsUses magicCarpetUses;
+Mc1GraphicsUses hiddenWorldsUses;
+std::string magicCarpetHighResGraphicsFolder = "MC1/graphics/high-res";
+std::string hiddenWorldsHighResGraphicsFolder = "MC1/graphics/high-res";
+std::string magicCarpetFixedMenuGraphicsFolder = "MC1/graphics/fixed/menu";
+std::string hiddenWorldsFixedMenuGraphicsFolder = "MC1/graphics/fixed/menu";
+
+// the folders of a game from the "paths" of the config, the defaults for the folders it leaves out (e.g. a version 1.0 config)
+static void SetGamePaths(GamePaths& paths, const Config::Settings::Paths& configPaths, const char* name)
+{
+	const std::string gameFolder = configPaths.Get(name, Config::Settings::PathKey::GameFolder);
+	const std::string cdFolder = configPaths.Get(name, Config::Settings::PathKey::CdFolder);
+	if (!gameFolder.empty())
+		paths.m_GameFolder = gameFolder;
+	if (!cdFolder.empty())
+		paths.m_CdFolder = cdFolder;
+}
+
 int config_skip_screen;
 int texturepixels = 32;
-int maxGameFps = 30;
+std::string gameLanguage;
+int maxGameFps = 20; // all the games (MC2, MC1 and Hidden Worlds)
+int mc1EntityLimit = 32767;
+bool mc1SpellMenu = true;
+bool mc1FollowFix = true;
+bool mc1VolcanoFix = true;
+bool mc1CastleFix = true;
+bool mc1DeadWizardManaFix = true;
+bool mc1FarActive = true;
+bool mc1FarReflectionsOption = true;
+bool mc1MapEdgeFlags = false;
+bool mc1MapDiscs = true;
+bool mc1ContinuousManaBars = true;
 int menuFps = 30;
 int displayIndex = 0;
 int windowResWidth = 640;
@@ -47,6 +80,7 @@ bool reflections = false;
 bool dynamicLighting = false;
 int viewDistanceScale = 1;
 float fogScale = 1.0f;
+int interpolationFps = -1;
 bool multiThreadedRender = false;
 float sizePercentToThreadRender = 0;
 float sizePercentToThreadRenderSprites = 0;
@@ -173,6 +207,29 @@ std::vector<Maths::Zone> ReadZones(std::vector<Maths::Zone> zonesArray) {
 	return zones;
 }
 
+void SaveGameLanguage(const std::string& code)
+{
+	if (code == gameLanguage || PackedGameData() || CommandLineParams.DoTestRegression())
+		return;
+	gameLanguage = code;
+	const std::string configFilePath = findConfigFile();
+	if (configFilePath.empty())
+		return;
+	try
+	{
+		Config config(configFilePath);
+		auto game = config.GetSettingsFromDoc().m_Game;
+		game.m_Language = code;
+		config.SaveGameToDoc(game);
+		if (config.SaveToFile())
+			return;
+	}
+	catch (const std::exception&)
+	{
+	}
+	Logger->warn("The language could not be saved to {}", configFilePath);
+}
+
 bool SetConfig() {
 	uint8_t gp_temp;
 	std::string configFilePath = findConfigFile();
@@ -193,15 +250,36 @@ bool SetConfig() {
 	auto settingsValue = config.GetSettingsFromDoc();
 
 	//Game
+	gameLanguage = settingsValue.m_Game.m_Language;
 	maxGameFps = settingsValue.m_Game.m_MaxGameFps;
+	menuFps = settingsValue.m_Game.m_MenuFps;
+	mc1EntityLimit = settingsValue.m_Game.m_Mc1EntityLimit;
+	mc1SpellMenu = settingsValue.m_Game.m_Mc1SpellMenu;
+	mc1FollowFix = settingsValue.m_Game.m_Mc1FollowFix;
+	if (CommandLineParams.GetMc1FollowFix() >= 0)
+		mc1FollowFix = CommandLineParams.GetMc1FollowFix() != 0; // --mc1_follow_fix / --no_mc1_follow_fix
+	mc1VolcanoFix = settingsValue.m_Game.m_Mc1VolcanoFix;
+	mc1CastleFix = settingsValue.m_Game.m_Mc1CastleFix;
+	mc1DeadWizardManaFix = settingsValue.m_Game.m_Mc1DeadWizardManaFix;
+	mc1FarActive = settingsValue.m_Game.m_Mc1FarActive;
+	mc1FarReflectionsOption = settingsValue.m_Game.m_Mc1FarReflections;
+	mc1MapEdgeFlags = settingsValue.m_Game.m_Mc1MapEdgeFlags;
+	mc1MapDiscs = settingsValue.m_Game.m_Mc1MapDiscs;
+	mc1ContinuousManaBars = settingsValue.m_Game.m_Mc1ContinuousManaBars;
 	if (settingsValue.m_Game.m_SkipIntro)
 		config_skip_screen = 1;
 	else
 		config_skip_screen = 0;
 
 	//Path
-	gameFolder = settingsValue.m_Paths.m_GameFolder;
-	cdFolder = settingsValue.m_Paths.m_CdFolder;
+	using GameName = Config::Settings::GameName;
+	using PathKey = Config::Settings::PathKey;
+	gameFolder = settingsValue.m_Paths.Get(GameName::MagicCarpet2, PathKey::GameFolder);
+	cdFolder = settingsValue.m_Paths.Get(GameName::MagicCarpet2, PathKey::CdFolder);
+	SetGamePaths(magicCarpetPaths, settingsValue.m_Paths, GameName::MagicCarpet);
+	SetGamePaths(hiddenWorldsPaths, settingsValue.m_Paths, GameName::HiddenWorlds);
+	const auto& soundPaths = settingsValue.m_Sound.m_Paths;
+	const auto& graphicsPaths = settingsValue.m_Graphics.m_GameDetail.m_Paths;
 
 	//Sound
 	hqsound = settingsValue.m_Sound.m_HqSound;
@@ -209,7 +287,13 @@ bool SetConfig() {
 	autoShowObjectivesForForeignLanguages = settingsValue.m_Sound.m_AutoShowObjectivesForForeignLanguages;
 
 	musicType = settingsValue.m_Sound.m_MusicType;
-	strcpy(oggmusicFolder, settingsValue.m_Sound.m_OggFolder.c_str());
+	const char* soundGame = CommandLineParams.GetGameType() == GameType::MC2 ? GameName::MagicCarpet2
+		: CommandLineParams.GetGameType() == GameType::MC1HW ? GameName::HiddenWorlds : GameName::MagicCarpet;
+	auto soundPath = [&](const char* key) {
+		const std::string value = soundPaths.Get(soundGame, key);
+		return value.empty() ? Config::DefaultSoundPath(soundGame, key) : value;
+	};
+	strcpy(oggmusicFolder, soundPath(PathKey::OggFolder).c_str());
 
 	if (musicType.compare("ogg") == 0)
 	{
@@ -221,7 +305,7 @@ bool SetConfig() {
 	{
 		awe32Music = true;
 		hqsound = true;
-		awe32RomFolder = settingsValue.m_Sound.m_Awe32RomFolder;
+		awe32RomFolder = soundPath(PathKey::Awe32RomFolder);
 		useMagicCarpet1Music = settingsValue.m_Sound.m_UseMagicCarpet1Music;
 		awe32GmIntroMusic = settingsValue.m_Sound.m_Awe32GmIntroMusic;
 		awe32BufferMs = settingsValue.m_Sound.m_Awe32BufferMs;
@@ -231,8 +315,11 @@ bool SetConfig() {
 
 	if (settingsValue.m_Sound.m_MaxSimultaniousSounds > 10)
 		maxSimultaniousSounds = settingsValue.m_Sound.m_MaxSimultaniousSounds;
+	// MC1 mixes the 32 sample voices of HMI
+	if (CommandLineParams.GetGameType() != GameType::MC2 && maxSimultaniousSounds < 32)
+		maxSimultaniousSounds = 32;
 
-	strcpy(speechFolder, settingsValue.m_Sound.m_SpeechFolder.c_str());
+	strcpy(speechFolder, soundPaths.Get(GameName::MagicCarpet2, PathKey::SpeechFolder).c_str());
 
 	//Graphics
 	displayIndex = settingsValue.m_Graphics.m_DisplayIndex;
@@ -359,8 +446,24 @@ bool SetConfig() {
 		}
 	}
 	mapEntityScale = std::clamp(settingsValue.m_Graphics.m_GameDetail.m_MapEntityScale, 1, 4);
-	highResGraphicsFolder = settingsValue.m_Graphics.m_GameDetail.m_HighResGraphicsFolder;
-	if (settingsValue.m_Graphics.m_GameDetail.m_UseHighResGraphics && strlen(highResGraphicsFolder.c_str()) > 0
+	// whether each game uses its graphics folders: the enabled of its paths
+	magicCarpetUses.m_HighResGraphics = graphicsPaths.IsEnabled(GameName::MagicCarpet, PathKey::HighResGraphicsFolder);
+	magicCarpetUses.m_FixedMenuGraphics = graphicsPaths.IsEnabled(GameName::MagicCarpet, PathKey::FixedMenuGraphicsFolder);
+	hiddenWorldsUses.m_HighResGraphics = graphicsPaths.IsEnabled(GameName::HiddenWorlds, PathKey::HighResGraphicsFolder);
+	hiddenWorldsUses.m_FixedMenuGraphics = graphicsPaths.IsEnabled(GameName::HiddenWorlds, PathKey::FixedMenuGraphicsFolder);
+	auto magicCarpet2Uses = [&](const char* key) { return graphicsPaths.IsEnabled(GameName::MagicCarpet2, key); };
+	// MC1 / HW: their own folders (remc1 checks them when the game is chosen), the defaults when the config has none
+	if (const std::string folder = graphicsPaths.Get(GameName::MagicCarpet, PathKey::HighResGraphicsFolder); !folder.empty())
+		magicCarpetHighResGraphicsFolder = folder;
+	if (const std::string folder = graphicsPaths.Get(GameName::HiddenWorlds, PathKey::HighResGraphicsFolder); !folder.empty())
+		hiddenWorldsHighResGraphicsFolder = folder;
+	if (const std::string folder = graphicsPaths.Get(GameName::MagicCarpet, PathKey::FixedMenuGraphicsFolder); !folder.empty())
+		magicCarpetFixedMenuGraphicsFolder = folder;
+	if (const std::string folder = graphicsPaths.Get(GameName::HiddenWorlds, PathKey::FixedMenuGraphicsFolder); !folder.empty())
+		hiddenWorldsFixedMenuGraphicsFolder = folder;
+
+	highResGraphicsFolder = graphicsPaths.Get(GameName::MagicCarpet2, PathKey::HighResGraphicsFolder);
+	if (magicCarpet2Uses(PathKey::HighResGraphicsFolder) && strlen(highResGraphicsFolder.c_str()) > 0
 		&& std::filesystem::is_directory(GetSubDirectoryPath(highResGraphicsFolder.c_str())))
 	{
 		bigSprites = true;
@@ -372,22 +475,24 @@ bool SetConfig() {
 		texturepixels = 32;
 	}
 
-	fixedMenuGraphicsFolder = settingsValue.m_Graphics.m_GameDetail.m_FixedMenuGraphicsFolder;
-	if (settingsValue.m_Graphics.m_GameDetail.m_UseFixedMenuGraphics && strlen(fixedMenuGraphicsFolder.c_str()) > 0
+	fixedMenuGraphicsFolder = graphicsPaths.Get(GameName::MagicCarpet2, PathKey::FixedMenuGraphicsFolder);
+	if (magicCarpet2Uses(PathKey::FixedMenuGraphicsFolder) && strlen(fixedMenuGraphicsFolder.c_str()) > 0
 		&& std::filesystem::is_directory(GetSubDirectoryPath(fixedMenuGraphicsFolder.c_str())))
 	{
 		fixedMenuGraphics = true;
 	}
 
-	fixedTmapsFolder = settingsValue.m_Graphics.m_GameDetail.m_FixedTmapsFolder;
-	if (settingsValue.m_Graphics.m_GameDetail.m_UseFixedTmaps && strlen(fixedTmapsFolder.c_str()) > 0
+	fixedTmapsFolder = graphicsPaths.Get(GameName::MagicCarpet2, PathKey::FixedTmapsFolder);
+	if (magicCarpet2Uses(PathKey::FixedTmapsFolder) && strlen(fixedTmapsFolder.c_str()) > 0
 		&& std::filesystem::is_directory(GetSubDirectoryPath(fixedTmapsFolder.c_str())))
 	{
 		fixedTmaps = true;
 	}
 
-	extendedFontsFolder = settingsValue.m_Graphics.m_GameDetail.m_ExtendedFontsFolder;
-	if (settingsValue.m_Graphics.m_GameDetail.m_UseExtendedFonts && strlen(extendedFontsFolder.c_str()) > 0
+	const std::string fontsFolder = graphicsPaths.Get(GameName::MagicCarpet2, PathKey::ExtendedFontsFolder);
+	if (!fontsFolder.empty())
+		extendedFontsFolder = fontsFolder; // else the default one, for Czech and Polish
+	if (magicCarpet2Uses(PathKey::ExtendedFontsFolder) && !fontsFolder.empty()
 		&& std::filesystem::is_directory(GetSubDirectoryPath(extendedFontsFolder.c_str())))
 	{
 		extendedFonts = true;
@@ -400,6 +505,7 @@ bool SetConfig() {
 		viewDistanceScale = settingsValue.m_Graphics.m_GameDetail.m_ViewDistanceScale;
 	if (settingsValue.m_Graphics.m_GameDetail.m_FogScale > 0)
 		fogScale = settingsValue.m_Graphics.m_GameDetail.m_FogScale;
+	interpolationFps = settingsValue.m_Graphics.m_GameDetail.m_InterpolationFps;
 	m_render = settingsValue.m_Graphics.m_Render;
 	bilinearFiltering = settingsValue.m_Graphics.m_Hardware.m_BilinearFiltering;
 	antiAliasing = settingsValue.m_Graphics.m_Hardware.m_AntiAliasing;

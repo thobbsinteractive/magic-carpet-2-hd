@@ -98,6 +98,9 @@ public:
 	void DrawPolygonsWireframe(const std::vector<RenderPolygon>& polygons);
 	void EndFrame();
 
+	// interpolationFps: the polygons of a held frame are put aside while the frames in between are drawn, then back
+	void SwapViews(std::vector<std::vector<RenderPolygon>>& views) { m_views.swap(views); }
+
 protected:
 
 	// ── Cell hooks: where the frame's cells go (overridden by LookingGlassRenderer) ──────────────────────────────
@@ -341,6 +344,7 @@ protected:
 	vkb::Instance m_vkbInstance{};
 	vkb::Device m_vkbDevice{};
 	vkb::Swapchain m_vkbSwapchain{};
+	bool m_swapchainLost = false; // no swapchain for the window now (minimized): no frames drawn, made again in BeginFrame
 
 	VkInstance m_instance = VK_NULL_HANDLE;
 	VkDebugUtilsMessengerEXT m_debugMessenger = VK_NULL_HANDLE;
