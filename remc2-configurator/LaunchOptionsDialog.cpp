@@ -6,7 +6,7 @@ const LaunchOptionsDialog::GameOption LaunchOptionsDialog::s_games[] = {
 	{ "Magic Carpet Hidden Worlds", "mc1hw", 49 },
 	{ "Magic Carpet 2", "mc2", 24 },
 };
-static constexpr int kDefaultGame = 2; // Magic Carpet 2, as the game without --game
+static constexpr int kDefaultGame = 0; // the first of the list, without saved launch arguments
 
 LaunchOptionsDialog::LaunchOptionsDialog(wxWindow* parent, std::string launchArguments)
 	: wxDialog(parent, wxID_ANY, "Launch Options", wxDefaultPosition, wxSize(430, 500),

@@ -18,7 +18,7 @@ private:
 		const char* label; // shown in the drop down
 	};
 	static const GameInfo s_games[];
-	static constexpr int kMagicCarpet2 = 2; // the index of Magic Carpet 2 in s_games, shown first
+	static constexpr int kMagicCarpet2 = 2; // the index of Magic Carpet 2 in s_games
 
 	void OnGameChanged(wxCommandEvent& evt);
 	void ShowGame(int index);  // the folders of the game into the fields
@@ -47,5 +47,5 @@ private:
 	wxBoxSizer* m_speechRow = nullptr;
 
 	Config::Settings::Paths m_paths; // the folders of all the games, the shown one as it was when it was selected
-	int m_shownGame = kMagicCarpet2;
+	int m_shownGame = 0; // the first of the list
 };

@@ -60,8 +60,7 @@ GameFilesDialog::GameFilesDialog(wxWindow* parent, const Config::Settings::Paths
 
 	m_cdFolderCtrl->SetToolTip("Path to the Contents of the CD");
 
-	// Magic Carpet 2 first, as before the drop down
-	m_shownGame = static_cast<int>(std::size(s_games)) - 1;
+	// the first game of the list
 	m_gameChoice->SetSelection(m_shownGame);
 	ShowGame(m_shownGame);
 
