@@ -178,7 +178,7 @@ namespace WixSharpSetup
             this.chkExtendedFonts.Name = "chkExtendedFonts";
             this.chkExtendedFonts.Size = new System.Drawing.Size(134, 17);
             this.chkExtendedFonts.TabIndex = 3;
-            this.chkExtendedFonts.Text = "Install Extended Fonts";
+            this.chkExtendedFonts.Text = "Use Extended Fonts";
             this.chkExtendedFonts.UseVisualStyleBackColor = true;
             // 
             // tblMain
